@@ -52,14 +52,13 @@
               <!-- RD Navbar Toggle-->
               <button class="rd-navbar-toggle" data-rd-navbar-toggle=".rd-navbar-nav-wrap"><span></span></button>
               <!-- RD Navbar Brand-->
-              <div class="rd-navbar-brand"><a class="brand" href="index.html"><img class="brand-logo-dark" src="icons/main_logo.png" alt="" width="170" height="30" /><img class="brand-logo-light" src="icons/main_logo.png" alt="" width="118" height="30" /></a>
+              <div class="rd-navbar-brand"><a class="brand" href="index.html"><img class="brand-logo-dark" src="icons/main_logo.png" alt="" width="250" height="80" /><img class="brand-logo-light" src="icons/main_logo.png" alt="" width="118" height="30" /></a>
               </div>
             </div>
             <div class="rd-navbar-nav-wrap">
               <!-- RD Navbar Nav-->
               <ul class="rd-navbar-nav">
-                <li class="rd-nav-item active"><a class="rd-nav-link" href="index.html">Home</a>
-                </li>
+
                 <li class="rd-nav-item"><a class="rd-nav-link" href="#">BORROW</a>
                   <!-- RD Navbar Dropdown-->
                   <ul class="rd-menu rd-navbar-dropdown">

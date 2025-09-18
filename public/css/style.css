@@ -2454,6 +2454,7 @@ p + .list-marked {
 
 /** @section Images */
 img {
+
 	display: inline-block;
 	max-width: 100%;
 	height: auto;
@@ -10446,15 +10447,20 @@ html.tablet .ui-to-top {
 	margin-left: 38px;
 }
 
+/*
+* navbar text
+*/
 .rd-navbar-static .rd-nav-link {
 	position: relative;
 	display: inline-block;
 	color: #000000;
 	font-size: 13px;
 	letter-spacing: 0.05em;
-	padding: 10px 0;
 	line-height: 1.2;
 	transition: .25s;
+    padding-left: 0.1px;
+
+
 }
 
 .rd-navbar-static .rd-nav-link::after {
@@ -10625,7 +10631,7 @@ html.tablet .ui-to-top {
 }
 
 .rd-navbar-static * + .rd-navbar-search {
-	margin-left: 38px;
+	padding-left: 38px;
 }
 
 .rd-navbar-static .rd-navbar-search-toggle {
@@ -11365,19 +11371,43 @@ html.rd-navbar-fixed-linked .rd-navbar-wrap {
 	}
 }
 
+
+/*INVI NAV */
 .rd-navbar-wrap.header-main-classic {
 	position: absolute;
 	z-index: 3;
 	left: 0;
 	right: 0;
+    margin-top: -30px;
+
 }
 
 .rd-navbar-wrap.header-main-classic .rd-navbar {
 	background: transparent;
 }
 /*LIBRARY HEADER BG*/
-.rd-navbar-modern.rd-navbar-static.rd-navbar--is-stuck, .rd-navbar-modern.rd-navbar-static.rd-navbar--is-clone {
-	background: #006F44;
+.rd-navbar-modern.rd-navbar-static.rd-navbar--is-stuck,
+.rd-navbar-modern.rd-navbar-static.rd-navbar--is-clone {
+    background: #006F44;
+}
+
+
+/*WHITE TEXT */
+
+/* Top-level links AND search button turn white when navbar is stuck or cloned */
+.rd-navbar-modern.rd-navbar-static.rd-navbar--is-stuck .rd-navbar-nav > .rd-nav-item > .rd-nav-link,
+.rd-navbar-modern.rd-navbar-static.rd-navbar--is-clone .rd-navbar-nav > .rd-nav-item > .rd-nav-link,
+.rd-navbar-modern.rd-navbar-static.rd-navbar--is-stuck .rd-navbar-search button,
+.rd-navbar-modern.rd-navbar-static.rd-navbar--is-clone .rd-navbar-search button,
+.rd-navbar-modern.rd-navbar-static.rd-navbar--is-stuck .search-toggle,
+.rd-navbar-modern.rd-navbar-static.rd-navbar--is-clone .search-toggle {
+  color: white !important;
+}
+
+
+/* Dropdown links stay black */
+.rd-navbar-modern .rd-menu .rd-dropdown-link {
+  color: black !important;
 }
 
 /**
@@ -11429,7 +11459,7 @@ html.rd-navbar-fixed-linked .rd-navbar-wrap {
 	display: flex;
 	align-items: center;
 	justify-content: space-between;
-	width: 100%;
+	width: 50%;
 	min-height: 95px;
 	padding: 20px 0;
 	margin-left: auto;
@@ -11726,6 +11756,7 @@ html.rd-navbar-fixed-linked .rd-navbar-wrap {
 	display: none;
 }
 
+/*INVI NAV */
 .rd-navbar-creative.rd-navbar-fixed .rd-navbar-aside {
 	position: fixed;
 	top: 55px;
@@ -11737,6 +11768,7 @@ html.rd-navbar-fixed-linked .rd-navbar-wrap {
 	opacity: 0;
 	visibility: hidden;
 	transition: .3s;
+
 }
 
 .rd-navbar-creative.rd-navbar-fixed .rd-navbar-aside.active {
@@ -11774,13 +11806,19 @@ html.rd-navbar-fixed-linked .rd-navbar-wrap {
 	max-width: 1170px;
 	margin-left: auto;
 	margin-right: auto;
-	min-height: 100px;
+
+    /*SOLID NAVGAR TRANSFORM */
+    height: 150px;          /* Adjust to desired height */
+    padding: 10px 0;        /* Lower padding for thinner navbar */
+    min-height: 20px;      /* Match min-height */
+
 }
 
 .ie-10 .rd-navbar-modern.rd-navbar-static .rd-navbar-main,
 .ie-11 .rd-navbar-modern.rd-navbar-static .rd-navbar-main,
 .ie-edge .rd-navbar-modern.rd-navbar-static .rd-navbar-main {
-	height: 100px;
+	height: 50px;
+
 }
 
 .rd-navbar-modern.rd-navbar-static .rd-navbar-nav-wrap {
@@ -11857,7 +11895,7 @@ html.rd-navbar-fixed-linked .rd-navbar-wrap {
 }
 
 .rd-navbar-modern .rd-navbar-collapse-toggle > * + * {
-	margin-top: 8px;
+	margin-top: 5px;
 }
 
 .rd-navbar-modern .rd-navbar-collapse-toggle span {
@@ -13411,14 +13449,14 @@ html.rd-navbar-fixed-linked .rd-navbar-wrap {
 	}
 }
 
-/* 
+/*
  * 	Owl Carousel - Auto Height Plugin
  */
 .owl-height {
 	transition: height 500ms ease-in-out;
 }
 
-/* 
+/*
  *  Core Owl Carousel CSS File
  */
 .owl-carousel {
@@ -13502,7 +13540,7 @@ html.rd-navbar-fixed-linked .rd-navbar-wrap {
 	display: block;
 }
 
-/* 
+/*
  * 	Owl Carousel - Lazy Load Plugin
  */
 .owl-carousel .owl-item .owl-lazy {
@@ -13510,7 +13548,7 @@ html.rd-navbar-fixed-linked .rd-navbar-wrap {
 	transition: opacity 400ms ease;
 }
 
-/* 
+/*
  * 	Owl Carousel - Video Plugin
  */
 .owl-carousel .owl-video-wrapper {

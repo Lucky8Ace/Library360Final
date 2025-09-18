@@ -28,10 +28,11 @@ Route::get('/', function () {
     $users = $db->users->find()->toArray();
     $book = $db->books->findOne(); // first book
 
-    return view('uiTEST.index', [
-        'users' => $users,
-        'book'  => $book,
+    return view('L360.Hold.ItemCirculate.Circulation', [
+    'users' => $users,
+    'book'  => $book,
     ]);
+
 });
 
 // Upload book image to GridFS and link to book document
