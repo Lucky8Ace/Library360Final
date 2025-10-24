@@ -1,4 +1,5 @@
 <!DOCTYPE html>
+<!DOCTYPE html>
 <html lang="en">
 <head>
     <meta charset="UTF-8">
@@ -6,15 +7,58 @@
     <link rel="stylesheet" href="{{ asset('css/Edit.css') }}">
     <title>Edit Profile | Library|360</title>
     <style>
+        /* Additional styles for password toggle */
+        .password-input-wrapper {
+            position: relative;
+            width: 100%;
+        }
 
+        .password-toggle {
+            position: absolute;
+            right: 12px;
+            top: 50%;
+            transform: translateY(-50%);
+            background: none;
+            border: none;
+            cursor: pointer;
+            color: #6c757d;
+            padding: 0;
+            width: 20px;
+            height: 20px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            opacity: 0.7;
+            transition: opacity 0.2s ease;
+        }
+
+        .password-toggle:hover {
+            opacity: 1;
+        }
+
+        .toggle-icon {
+            width: 18px;
+            height: 18px;
+            stroke: currentColor;
+            stroke-width: 1.5;
+            fill: none;
+            stroke-linecap: round;
+            stroke-linejoin: round;
+        }
+
+        /* Make password fields longer */
+        .password-section .form-input {
+            width: 100%;
+            padding-right: 40px; /* Space for the eye icon */
+        }
     </style>
 </head>
 <body>
     <div class="container">
         <!-- Header -->
         <div class="header">
-            <a href="index.html" class="logo">Library|360</a>
-            <a href="index.html" class="back-btn">← Back to Home</a>
+            <a href="{{ route('home') }}" class="logo">Library|360</a>
+            <a href="{{ route('home') }}" class="back-btn">← Back to Home</a>
         </div>
 
         <!-- Main Content -->
@@ -26,42 +70,36 @@
                 <!-- Profile Picture -->
                 <div class="profile-picture-container">
                     <div class="profile-picture" id="profilePicturePreview">
-                        <span id="profileInitial">J</span>
+                        @if(auth()->user()->profile_picture)
+                            <img src="{{ asset('storage/' . auth()->user()->profile_picture) }}" alt="Profile Picture">
+                        @else
+                            <span id="profileInitial">{{ substr(auth()->user()->name, 0, 1) }}</span>
+                        @endif
                     </div>
-                    <input type="file" id="profilePictureInput" class="file-input" accept="image/*">
+                    <input type="file" id="profilePictureInput" name="profile_picture" class="file-input" accept="image/*">
                     <button type="button" class="change-photo-btn" onclick="document.getElementById('profilePictureInput').click()">
                         Change Profile Photo
                     </button>
                 </div>
 
                 <!-- Profile Form -->
-                <form id="editProfileForm">
+                <form id="editProfileForm" action="{{ route('profile.update') }}" method="POST" enctype="multipart/form-data">
+                    @csrf
+                    @method('PUT')
+
                     <div class="form-grid">
                         <div class="form-group">
-                            <label for="firstName">First Name</label>
-                            <input type="text" id="firstName" class="form-input" value="John" required>
-                        </div>
-
-                        <div class="form-group">
-                            <label for="lastName">Last Name</label>
-                            <input type="text" id="lastName" class="form-input" value="Doe" required>
-                        </div>
-
-                        <div class="form-group">
-                            <label for="username">Username</label>
-                            <input type="text" id="username" class="form-input" value="johndoe" required>
+                            <label for="name">Full Name</label>
+                            <input type="text" id="name" name="name" class="form-input @error('name') error @enderror" value="{{ old('name', auth()->user()->name) }}" required>
+                            @error('name')
+                                <span class="error-message">{{ $message }}</span>
+                            @enderror
                         </div>
 
                         <div class="form-group">
                             <label for="email">Email Address</label>
-                            <input type="email" id="email" class="form-input readonly-field" value="john.doe@example.com" readonly>
+                            <input type="email" id="email" class="form-input readonly-field" value="{{ auth()->user()->email }}" readonly>
                             <span class="field-hint">Email cannot be changed</span>
-                        </div>
-
-                        <div class="form-group full-width">
-                            <label for="bio">Bio</label>
-                            <textarea id="bio" class="form-input form-textarea">Avid reader with a passion for science fiction and historical novels.</textarea>
-                            <span class="field-hint">Tell others about your reading interests</span>
                         </div>
 
                         <!-- Password Section -->
@@ -71,18 +109,48 @@
 
                             <div class="form-grid">
                                 <div class="form-group">
-                                    <label for="currentPassword">Current Password</label>
-                                    <input type="password" id="currentPassword" class="form-input">
+                                    <label for="current_password">Current Password</label>
+                                    <div class="password-input-wrapper">
+                                        <input type="password" id="current_password" name="current_password" class="form-input @error('current_password') error @enderror">
+                                        <button type="button" class="password-toggle" onclick="togglePasswordVisibility('current_password', this)">
+                                            <svg class="toggle-icon" viewBox="0 0 24 24">
+                                                <path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"></path>
+                                                <circle cx="12" cy="12" r="3"></circle>
+                                            </svg>
+                                        </button>
+                                    </div>
+                                    @error('current_password')
+                                        <span class="error-message">{{ $message }}</span>
+                                    @enderror
                                 </div>
 
                                 <div class="form-group">
-                                    <label for="newPassword">New Password</label>
-                                    <input type="password" id="newPassword" class="form-input">
+                                    <label for="password">New Password</label>
+                                    <div class="password-input-wrapper">
+                                        <input type="password" id="password" name="password" class="form-input @error('password') error @enderror">
+                                        <button type="button" class="password-toggle" onclick="togglePasswordVisibility('password', this)">
+                                            <svg class="toggle-icon" viewBox="0 0 24 24">
+                                                <path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"></path>
+                                                <circle cx="12" cy="12" r="3"></circle>
+                                            </svg>
+                                        </button>
+                                    </div>
+                                    @error('password')
+                                        <span class="error-message">{{ $message }}</span>
+                                    @enderror
                                 </div>
 
                                 <div class="form-group">
-                                    <label for="confirmPassword">Confirm New Password</label>
-                                    <input type="password" id="confirmPassword" class="form-input">
+                                    <label for="password_confirmation">Confirm New Password</label>
+                                    <div class="password-input-wrapper">
+                                        <input type="password" id="password_confirmation" name="password_confirmation" class="form-input">
+                                        <button type="button" class="password-toggle" onclick="togglePasswordVisibility('password_confirmation', this)">
+                                            <svg class="toggle-icon" viewBox="0 0 24 24">
+                                                <path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"></path>
+                                                <circle cx="12" cy="12" r="3"></circle>
+                                            </svg>
+                                        </button>
+                                    </div>
                                 </div>
                             </div>
                         </div>
@@ -122,32 +190,76 @@
         });
 
         // Update profile initial when name changes
-        document.getElementById('firstName').addEventListener('input', updateProfileInitial);
-        document.getElementById('lastName').addEventListener('input', updateProfileInitial);
+        document.getElementById('name').addEventListener('input', updateProfileInitial);
 
         function updateProfileInitial() {
-            const firstName = document.getElementById('firstName').value;
-            const lastName = document.getElementById('lastName').value;
-            const initial = (firstName.charAt(0) + lastName.charAt(0)).toUpperCase();
+            const name = document.getElementById('name').value;
+            const initial = name.charAt(0).toUpperCase();
             document.getElementById('profileInitial').textContent = initial;
         }
 
-        // Form submission
-        document.getElementById('editProfileForm').addEventListener('submit', function(e) {
+        // Toggle password visibility
+        function togglePasswordVisibility(inputId, button) {
+            const input = document.getElementById(inputId);
+            const icon = button.querySelector('.toggle-icon');
+
+            if (input.type === 'password') {
+                input.type = 'text';
+                // Change to closed eye icon
+                icon.innerHTML = '<path d="M17.94 17.94A10.07 10.07 0 0 1 12 20c-7 0-11-8-11-8a18.45 18.45 0 0 1 5.06-5.94M9.9 4.24A9.12 9.12 0 0 1 12 4c7 0 11 8 11 8a18.5 18.5 0 0 1-2.16 3.19m-6.72-1.07a3 3 0 1 1-4.24-4.24"></path><line x1="1" y1="1" x2="23" y2="23"></line>';
+            } else {
+                input.type = 'password';
+                // Change back to open eye icon
+                icon.innerHTML = '<path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"></path><circle cx="12" cy="12" r="3"></circle>';
+            }
+        }
+
+        // Form submission with fetch API for better UX
+        document.getElementById('editProfileForm').addEventListener('submit', async function(e) {
             e.preventDefault();
 
             // Validate password match
-            const newPassword = document.getElementById('newPassword').value;
-            const confirmPassword = document.getElementById('confirmPassword').value;
+            const password = document.getElementById('password').value;
+            const passwordConfirmation = document.getElementById('password_confirmation').value;
 
-            if (newPassword && newPassword !== confirmPassword) {
+            if (password && password !== passwordConfirmation) {
                 alert('New passwords do not match!');
                 return;
             }
 
-            // Simulate form submission
-            alert('Profile updated successfully!');
-            // In a real application, you would submit the form data to the server here
+            const formData = new FormData(this);
+
+            try {
+                const response = await fetch('{{ route('profile.update') }}', {
+                    method: 'POST',
+                    body: formData,
+                    headers: {
+                        'X-CSRF-TOKEN': '{{ csrf_token() }}',
+                        'X-Requested-With': 'XMLHttpRequest'
+                    }
+                });
+
+                const result = await response.json();
+
+                if (response.ok) {
+                    alert('Profile updated successfully!');
+                    window.location.reload();
+                } else {
+                    // Handle validation errors
+                    if (result.errors) {
+                        let errorMessage = 'Please fix the following errors:\n';
+                        for (const [field, errors] of Object.entries(result.errors)) {
+                            errorMessage += `- ${errors.join(', ')}\n`;
+                        }
+                        alert(errorMessage);
+                    } else {
+                        alert('Error: ' + result.message);
+                    }
+                }
+            } catch (error) {
+                console.error('Error:', error);
+                alert('An error occurred while updating the profile.');
+            }
         });
     </script>
 </body>

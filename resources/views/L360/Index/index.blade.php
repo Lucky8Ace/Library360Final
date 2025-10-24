@@ -159,7 +159,9 @@
       </ul>
 
       <ul class="rd-megamenu-list">
-        <li class="rd-megamenu-list-item"><a class="rd-megamenu-list-link" href="edit-profile.html">Edit Profile</a></li>
+        <li class="rd-megamenu-list-item">
+            <a class="rd-megamenu-list-link" href="{{ route('edits') }}">Edit Profile</a>
+        </li>
         <li class="rd-megamenu-list-item"><a class="rd-megamenu-list-link" href="signout.html">Sign Out</a></li>
         <li class="rd-megamenu-list-item"><a class="rd-megamenu-list-link" href="userdata.html">User Data</a></li>
       </ul>

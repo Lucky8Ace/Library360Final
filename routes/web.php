@@ -1,4 +1,5 @@
 <?php
+use App\Http\Controllers\UserController;
 use App\Http\Controllers\AuthController;
 use Illuminate\Support\Facades\Route;
 use Illuminate\Http\Request;
@@ -52,6 +53,9 @@ Route::get('/landing', function () {
     return view('L360.Index.index'); // assuming your file is landing.blade.php
 })->name('landing.page');
 
+Route::get('/home', function () {
+    return view('L360.Index.index'); // assuming your file is landing.blade.php
+})->name('home');
 
 Route::get('/search', function () {
     return view('L360.SearchEngine.Search.SearchRes');
@@ -68,7 +72,9 @@ Route::get('/patron', function () {
     return view(view: 'L360.Account.Provider.patronmanagement');
 })->name('patron');
 
-
+Route::get('/edit-profile.html', function () {
+    return view('L360.Account.Edit.EditProfile');
+})->name('edits');
 
 Route::get('/circulation', function () {
     return view(view: 'L360.Hold.ItemCirculate.Circulation');
@@ -78,6 +84,12 @@ Route::get('/circulation', function () {
 Route::get('/reports', function () {
     return view(view: 'L360.Report.reportmodule');
 })->name('reports');
+
+
+Route::middleware(['auth'])->group(function () {
+    Route::get('/profile/edit', [UserController::class, 'edit'])->name('profile.edit');
+    Route::put('/profile/update', [UserController::class, 'update'])->name('profile.update');
+});
 
 // Upload book image to GridFS and link to book document
 Route::post('/books/upload-image', function (Request $request) {
