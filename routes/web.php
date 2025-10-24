@@ -1,9 +1,10 @@
 <?php
-
+use App\Http\Controllers\AuthController;
 use Illuminate\Support\Facades\Route;
 use Illuminate\Http\Request;
 use MongoDB\Client;
 use MongoDB\BSON\ObjectId;
+
 
 /*
 |--------------------------------------------------------------------------
@@ -28,12 +29,55 @@ Route::get('/', function () {
     $users = $db->users->find()->toArray();
     $book = $db->books->findOne(); // first book
 
-    return view('L360.Hold.ItemCirculate.Circulation', [
+    return view('L360.Index.login', [
     'users' => $users,
     'book'  => $book,
     ]);
 
 });
+
+
+// Login Routes
+Route::get('/login', [AuthController::class, 'showLoginForm'])->name('login');
+Route::post('/login', [AuthController::class, 'authenticate'])->name('login.authenticate');
+Route::post('/logout', [AuthController::class, 'logout'])->name('logout');
+
+// Password Reset Routes
+Route::get('/forgot-password', [AuthController::class, 'showForgotPasswordForm'])->name('password.request');
+Route::post('/forgot-password', [AuthController::class, 'sendResetLink'])->name('password.email');
+
+
+
+Route::get('/landing', function () {
+    return view('L360.Index.index'); // assuming your file is landing.blade.php
+})->name('landing.page');
+
+
+Route::get('/search', function () {
+    return view('L360.SearchEngine.Search.SearchRes');
+})->name('search');
+
+
+Route::get('/Transaction', function () {
+    return view('L360.SearchEngine.Search.SearchRes');
+})->name('Transaction');
+
+
+
+Route::get('/patron', function () {
+    return view(view: 'L360.Account.Provider.patronmanagement');
+})->name('patron');
+
+
+
+Route::get('/circulation', function () {
+    return view(view: 'L360.Hold.ItemCirculate.Circulation');
+})->name('circulation');
+
+
+Route::get('/reports', function () {
+    return view(view: 'L360.Report.reportmodule');
+})->name('reports');
 
 // Upload book image to GridFS and link to book document
 Route::post('/books/upload-image', function (Request $request) {

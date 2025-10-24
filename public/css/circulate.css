@@ -1,4 +1,4 @@
-:root{
+    :root{
       --bg:#0f1724; --card:#0b1220; --muted:#9aa4b2; --accent:#0c4b33; --danger:#ef4444; --glass: rgba(255,255,255,0.03);
       --accent-2:#d4af37; --shadow: 0 6px 20px rgba(2,6,23,0.6);
       --text-primary:#e6eef6;
@@ -33,7 +33,7 @@
     .grid{display:grid;grid-template-columns:1fr 360px;gap:12px}
 
     label{display:block;font-size:13px;color:var(--muted);margin-bottom:6px}
-    input[type=text], select, input[type=number], textarea{width:100%;padding:10px;border-radius:8px;border:1px solid rgba(255,255,255,0.04);background:var(--card);color:var(--text-primary)}
+    input[type=text], select, input[type=number], textarea, input[type=date]{width:100%;padding:10px;border-radius:8px;border:1px solid rgba(255,255,255,0.04);background:var(--card);color:var(--text-primary)}
     button{background:var(--accent);color:white;border:none;padding:10px 12px;border-radius:8px;cursor:pointer; font-weight: 500;}
     .muted{color:var(--muted);font-size:13px}
     .small{font-size:13px}
@@ -275,6 +275,47 @@
       background: var(--accent);
     }
 
+    /* Reservation specific styles */
+    .reservation-item {
+      display: flex;
+      justify-content: space-between;
+      padding: 10px;
+      border-radius: 6px;
+      margin-bottom: 8px;
+      background: rgba(255, 255, 255, 0.02);
+      border: 1px solid rgba(255, 255, 255, 0.05);
+    }
+    .reservation-item-info {
+      flex: 1;
+    }
+    .reservation-item-actions {
+      display: flex;
+      gap: 5px;
+      align-items: center;
+    }
+    .reservation-status {
+      font-size: 12px;
+      padding: 2px 8px;
+      border-radius: 999px;
+      margin-left: 8px;
+    }
+    .status-pending {
+      background: var(--accent-2);
+      color: white;
+    }
+    .status-active {
+      background: var(--accent);
+      color: white;
+    }
+    .status-claimed {
+      background: var(--accent-2);
+      color: white;
+    }
+    .status-expired {
+      background: var(--danger);
+      color: white;
+    }
+
     /* responsive */
     @media (max-width:900px){
       .grid{grid-template-columns:1fr;}
@@ -312,5 +353,12 @@
       .sort-controls {
         flex-direction: column;
         align-items: flex-start;
+      }
+      .reservation-item {
+        flex-direction: column;
+        gap: 10px;
+      }
+      .reservation-item-actions {
+        justify-content: flex-end;
       }
     }

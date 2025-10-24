@@ -25,8 +25,7 @@
     <div class="tabs" role="tablist">
       <div class="tab active" data-tab="search">Search Patrons</div>
       <div class="tab" data-tab="add">Add New Patron</div>
-      <div class="tab" data-tab="categories">Patron Categories</div>
-      <div class="tab" data-tab="reports">Reports</div>
+
     </div>
 
     <!-- Search Patrons Section -->
@@ -69,7 +68,7 @@
     </section>
 
     <!-- Add New Patron Section -->
-    <section id="add" class="card" style="display:none" role="tabpanel">
+   <section id="add" class="card" style="display:none" role="tabpanel">
       <h2>Add New Patron</h2>
       <form id="patron-form">
         <div class="grid">
@@ -98,15 +97,47 @@
 
           <div>
             <div class="form-section">
+              <h3>Account Security</h3>
+
+              <label for="password" class="required">Password</label>
+              <input type="password" id="password" required
+                     pattern="^(?=.*[a-z])(?=.*[A-Z])(?=.*\d)(?=.*[@$!%*?&])[A-Za-z\d@$!%*?&]{8,}$"
+                     title="Must contain at least 8 characters, including uppercase, lowercase, number and special character">
+              <div id="password-error" class="error">Password must contain at least 8 characters with uppercase, lowercase, number, and special character</div>
+
+              <label for="confirm-password" class="required">Confirm Password</label>
+              <input type="password" id="confirm-password" required>
+              <div id="confirm-password-error" class="error">Passwords do not match</div>
+
+              <!-- Password Requirements Display -->
+              <div class="password-requirements">
+                <p style="margin-bottom: 8px; font-size: 12px; color: #666;">Password must contain:</p>
+                <ul style="list-style: none; padding: 0; margin: 0; font-size: 11px;">
+                  <li id="req-length" style="color: red;">✓ At least 8 characters</li>
+                  <li id="req-uppercase" style="color: red;">✓ One uppercase letter (A-Z)</li>
+                  <li id="req-lowercase" style="color: red;">✓ One lowercase letter (a-z)</li>
+                  <li id="req-number" style="color: red;">✓ One number (0-9)</li>
+                  <li id="req-special" style="color: red;">✓ One special character (!@#$%^&* etc.)</li>
+                  <li id="req-match" style="color: red;">✓ Passwords must match</li>
+                </ul>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="grid">
+          <div>
+            <div class="form-section">
               <h3>Membership Details</h3>
               <label for="category" class="required">Patron Category</label>
-              <select id="category" required>
-                <option value="">Select a category</option>
-                <option value="student">Student</option>
-                <option value="faculty">Faculty</option>
-                <option value="staff">Staff</option>
-                <option value="community">Community Member</option>
-              </select>
+                <select id="category" required>
+                        <option value="">Select a category</option>
+                        <option value="hed">Student - HED (Higher Education)</option>
+                        <option value="bed">Student - BED (Basic Education)</option>
+                        <option value="faculty">Faculty</option>
+                        <option value="staff">Staff</option>
+                        <option value="community">Community Member</option>
+                </select>
               <div id="category-error" class="error">Please select a category</div>
 
               <label for="branch" class="required">Home Library</label>
@@ -141,107 +172,10 @@
     </section>
 
     <!-- Patron Categories Section -->
-    <section id="categories" class="card" style="display:none" role="tabpanel">
-      <h2>Patron Categories</h2>
-      <p class="muted">Manage different patron types and their borrowing privileges</p>
 
-      <div class="grid">
-        <div>
-          <div class="detail-card">
-            <h3>Category List</h3>
-            <div class="patron-list">
-              <div class="patron-item">
-                <div class="patron-info">
-                  <strong>Student</strong>
-                  <div class="muted">Loan period: 14 days • Max items: 10</div>
-                </div>
-                <div class="patron-actions">
-                  <button class="edit-btn" style="background:#3b82f6"><i class="fas fa-edit"></i></button>
-                </div>
-              </div>
-              <div class="patron-item">
-                <div class="patron-info">
-                  <strong>Faculty</strong>
-                  <div class="muted">Loan period: 30 days • Max items: 20</div>
-                </div>
-                <div class="patron-actions">
-                  <button class="edit-btn" style="background:#3b82f6"><i class="fas fa-edit"></i></button>
-                </div>
-              </div>
-              <div class="patron-item">
-                <div class="patron-info">
-                  <strong>Staff</strong>
-                  <div class="muted">Loan period: 21 days • Max items: 15</div>
-                </div>
-                <div class="patron-actions">
-                  <button class="edit-btn" style="background:#3b82f6"><i class="fas fa-edit"></i></button>
-                </div>
-              </div>
-              <div class="patron-item">
-                <div class="patron-info">
-                  <strong>Community Member</strong>
-                  <div class="muted">Loan period: 14 days • Max items: 5</div>
-                </div>
-                <div class="patron-actions">
-                  <button class="edit-btn" style="background:#3b82f6"><i class="fas fa-edit"></i></button>
-                </div>
-              </div>
-            </div>
-          </div>
-        </div>
-
-        <div>
-          <div class="detail-card">
-            <h3>Add New Category</h3>
-            <label for="category-name">Category Name</label>
-            <input type="text" id="category-name">
-
-            <label for="loan-period">Loan Period (days)</label>
-            <input type="number" id="loan-period" value="14" min="1">
-
-            <label for="max-items">Maximum Items</label>
-            <input type="number" id="max-items" value="5" min="1">
-
-            <label for="fee-rate">Annual Fee (₱)</label>
-            <input type="number" id="fee-rate" value="0" min="0">
-
-            <button style="margin-top:15px;"><i class="fas fa-plus"></i> Add Category</button>
-          </div>
-        </div>
-      </div>
-    </section>
 
     <!-- Reports Section -->
-    <section id="reports" class="card" style="display:none" role="tabpanel">
-      <h2>Patron Reports</h2>
-      <p class="muted">Generate reports on patron activity and membership</p>
 
-      <div class="grid">
-        <div class="detail-card">
-          <h3><i class="fas fa-chart-bar"></i> Membership Statistics</h3>
-          <p>Generate reports on patron categories and registration trends.</p>
-          <button style="margin-top:10px;"><i class="fas fa-download"></i> Generate Report</button>
-        </div>
-
-        <div class="detail-card">
-          <h3><i class="fas fa-money-bill-wave"></i> Fines & Fees Report</h3>
-          <p>View outstanding fines, payment history, and fee collection statistics.</p>
-          <button style="margin-top:10px;"><i class="fas fa-download"></i> Generate Report</button>
-        </div>
-
-        <div class="detail-card">
-          <h3><i class="fas fa-book"></i> Circulation Activity</h3>
-          <p>Analyze borrowing patterns, popular items, and patron engagement.</p>
-          <button style="margin-top:10px;"><i class="fas fa-download"></i> Generate Report</button>
-        </div>
-
-        <div class="detail-card">
-          <h3><i class="fas fa-user-plus"></i> New Registrations</h3>
-          <p>List of new patrons registered in a specific time period.</p>
-          <button style="margin-top:10px;"><i class="fas fa-download"></i> Generate Report</button>
-        </div>
-      </div>
-    </section>
 
     <footer>
     </footer>

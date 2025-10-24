@@ -44,8 +44,6 @@
     }
 
     /* Enhanced Card Styles */
-    /* Enhanced Card Styles */
-    /* Enhanced Card Styles */
     .card {
       background: var(--card-bg);
       border-radius: 12px;
@@ -81,8 +79,6 @@
         0 10px 24px rgba(0, 0, 0, 0.5),
         0 4px 12px rgba(0, 0, 0, 0.35);
     }
-
-
 
     /* Sidebar Styles */
     .sidebar {
@@ -392,53 +388,49 @@
     }
 
     /* --- Circles --- */
-.circle {
-  width: 130px;
-  height: 130px;
-  border-radius: 50%;
-  background: var(--card-bg);
-  border: 2px solid var(--feu-green);
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  margin-bottom: 1rem;
-  transition: all 0.3s ease;
-  /* Deep shadow */
-  box-shadow:
-    0 16px 40px rgba(0, 0, 0, 0.28),
-    0 8px 20px rgba(0, 0, 0, 0.18),
-    0 4px 10px rgba(0, 0, 0, 0.12);
-}
+    .circle {
+      width: 130px;
+      height: 130px;
+      border-radius: 50%;
+      background: var(--card-bg);
+      border: 2px solid var(--feu-green);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      margin-bottom: 1rem;
+      transition: all 0.3s ease;
+      /* Deep shadow */
+      box-shadow:
+        0 16px 40px rgba(0, 0, 0, 0.28),
+        0 8px 20px rgba(0, 0, 0, 0.18),
+        0 4px 10px rgba(0, 0, 0, 0.12);
+    }
 
-.circular-card:hover .circle {
-  background: var(--feu-green);
-  color: white;
-  transform: scale(1.08);
-  /* Strong lift on hover */
-  box-shadow:
-    0 22px 55px rgba(0, 0, 0, 0.38),
-    0 14px 28px rgba(0, 0, 0, 0.25),
-    0 6px 16px rgba(0, 0, 0, 0.18);
-}
+    .circular-card:hover .circle {
+      background: var(--feu-green);
+      color: white;
+      transform: scale(1.08);
+      /* Strong lift on hover */
+      box-shadow:
+        0 22px 55px rgba(0, 0, 0, 0.38),
+        0 14px 28px rgba(0, 0, 0, 0.25),
+        0 6px 16px rgba(0, 0, 0, 0.18);
+    }
 
-/* --- Dark mode keeps softer shadows for balance --- */
-[data-theme="dark"] .card,
-[data-theme="dark"] .circle {
-  box-shadow:
-    0 10px 24px rgba(0, 0, 0, 0.5),
-    0 4px 12px rgba(0, 0, 0, 0.35);
-}
+    /* --- Dark mode keeps softer shadows for balance --- */
+    [data-theme="dark"] .card,
+    [data-theme="dark"] .circle {
+      box-shadow:
+        0 10px 24px rgba(0, 0, 0, 0.5),
+        0 4px 12px rgba(0, 0, 0, 0.35);
+    }
 
-[data-theme="dark"] .card:hover,
-[data-theme="dark"] .circular-card:hover .circle {
-  box-shadow:
-    0 14px 32px rgba(0, 0, 0, 0.6),
-    0 6px 18px rgba(0, 0, 0, 0.4);
-}
-
-
-
-
+    [data-theme="dark"] .card:hover,
+    [data-theme="dark"] .circular-card:hover .circle {
+      box-shadow:
+        0 14px 32px rgba(0, 0, 0, 0.6),
+        0 6px 18px rgba(0, 0, 0, 0.4);
+    }
 
     .circular-card h3 {
       font-size: 1rem;
@@ -468,6 +460,7 @@
       padding: 1rem;
       text-align: left;
       border-bottom: 1px solid var(--border-color);
+      color: var(--text-dark); /* explicitly set */
     }
 
     .data-table th {
@@ -650,6 +643,124 @@
       z-index: 900;
     }
 
+    /* NEW STYLES FOR GRAPHS AND TOGGLE BUTTON */
+    .view-toggle {
+      margin-left: auto;
+      margin-right: 1rem;
+      display: none; /* Hidden by default */
+    }
+
+    .btn-outline {
+      background-color: transparent;
+      border: 1px solid var(--feu-green);
+      color: var(--feu-green);
+    }
+
+    .btn-outline:hover {
+      background-color: var(--feu-green);
+      color: white;
+    }
+
+    .graphs-container {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(500px, 1fr));
+      gap: 1.5rem;
+      margin-bottom: 2.5rem;
+    }
+
+    .graph-card {
+      min-height: 400px;
+    }
+
+    .graph-placeholder {
+      height: 250px;
+      width: 100%;
+      margin: 1rem 0;
+    }
+
+    /* Utilization Report Specific Styles */
+    .report-controls {
+      display: flex;
+      gap: 1rem;
+      margin-bottom: 1.5rem;
+      flex-wrap: wrap;
+    }
+
+    .report-control {
+      padding: 0.75rem;
+      border: 1px solid var(--border-color);
+      border-radius: 8px;
+      background-color: var(--card-bg);
+      color: var(--text-dark);
+      font-size: 1rem;
+      min-width: 200px;
+    }
+
+    .report-table-container {
+      overflow-x: auto;
+      margin-bottom: 2rem;
+    }
+
+    .report-table {
+      width: 100%;
+      border-collapse: collapse;
+      background: var(--card-bg);
+      border-radius: 8px;
+      overflow: hidden;
+      box-shadow: 0 6px 18px rgba(0, 0, 0, 0.1);
+    }
+
+    .report-table th, .report-table td {
+      padding: 0.75rem;
+      text-align: center;
+      border: 1px solid var(--border-color);
+      color: var(--text-dark); /* FIX: explicitly set text color */
+    }
+
+    .report-table th {
+      background-color: var(--feu-green-light);
+      color: var(--feu-green);
+      font-weight: 500;
+      position: sticky;
+      top: 0;
+    }
+
+    .report-table tr:nth-child(even) {
+      background-color: rgba(0, 140, 69, 0.05);
+    }
+
+    .report-table tr:hover {
+      background-color: var(--feu-green-light);
+    }
+
+    .total-row {
+      font-weight: 600;
+      background-color: rgba(0, 140, 69, 0.1) !important;
+      color: var(--text-dark); /* FIX: explicitly set text color */
+    }
+
+    .month-total {
+      font-weight: 500;
+      background-color: rgba(0, 140, 69, 0.05);
+      color: var(--text-dark); /* FIX: explicitly set text color */
+    }
+
+    .grade-section {
+      background-color: rgba(0, 140, 69, 0.08);
+      color: var(--text-dark); /* FIX: explicitly set text color */
+    }
+
+    .course-section {
+      background-color: rgba(0, 140, 69, 0.04);
+      color: var(--text-dark); /* FIX: explicitly set text color */
+    }
+
+    .toggle-buttons {
+      display: flex;
+      gap: 1rem;
+      margin-bottom: 1.5rem;
+    }
+
     /* Responsive Design */
     @media (max-width: 1200px) {
       .cards-container {
@@ -658,6 +769,9 @@
       .circular-cards-container {
           grid-template-columns: repeat(auto-fit, minmax(160px, 1fr));
           gap: 2rem;
+      }
+      .graphs-container {
+        grid-template-columns: 1fr;
       }
     }
 
@@ -797,6 +911,14 @@
       .circular-card p {
           font-size: 0.8rem;
       }
+
+      .view-toggle {
+        margin: 0.5rem 0;
+      }
+
+      .report-control {
+        min-width: 100%;
+      }
     }
 
     @media (max-width: 576px) {
@@ -847,6 +969,10 @@
       .circle {
           width: 100px;
           height: 100px;
+      }
+
+      .graphs-container {
+        grid-template-columns: 1fr;
       }
     }
 
@@ -950,6 +1076,206 @@
     .content-section.active {
       display: block;
       animation: fadeIn 0.3s ease;
+    }
+
+
+    .acquisition-controls {
+      display: flex;
+      gap: 1rem;
+      margin-bottom: 1.5rem;
+      flex-wrap: wrap;
+    }
+
+    .acquisition-control {
+      padding: 0.75rem;
+      border: 1px solid var(--border-color);
+      border-radius: 8px;
+      background-color: var(--card-bg);
+      color: var(--text-dark);
+      font-size: 1rem;
+      min-width: 200px;
+    }
+
+    .acquisition-table-container {
+      overflow-x: auto;
+      margin-bottom: 2rem;
+    }
+
+    .acquisition-table {
+      width: 100%;
+      border-collapse: collapse;
+      background: var(--card-bg);
+      border-radius: 8px;
+      overflow: hidden;
+      box-shadow: 0 6px 18px rgba(0, 0, 0, 0.1);
+    }
+
+    .acquisition-table th, .acquisition-table td {
+      padding: 0.75rem;
+      text-align: left;
+      border: 1px solid var(--border-color);
+      color: var(--text-dark); /* FIX: explicitly set text color */
+    }
+
+    .acquisition-table th {
+      background-color: var(--feu-green-light);
+      color: var(--feu-green);
+      font-weight: 500;
+      position: sticky;
+      top: 0;
+    }
+
+    .acquisition-table tr:nth-child(even) {
+      background-color: rgba(0, 140, 69, 0.05);
+    }
+
+    .acquisition-table tr:hover {
+      background-color: var(--feu-green-light);
+    }
+
+    .total-row {
+      font-weight: 600;
+      background-color: rgba(0, 140, 69, 0.1) !important;
+    }
+
+    .order-status-pending {
+      color: #ff9800;
+      font-weight: 500;
+    }
+
+    .order-status-received {
+      color: #4caf50;
+      font-weight: 500;
+    }
+
+    .order-status-cancelled {
+      color: #f44336;
+      font-weight: 500;
+    }
+
+    .order-status-ordered {
+      color: #2196f3;
+      font-weight: 500;
+    }
+
+    .budget-status-available {
+      color: #4caf50;
+    }
+
+    .budget-status-warning {
+      color: #ff9800;
+    }
+
+    .budget-status-danger {
+      color: #f44336;
+    }
+
+    .vendor-list {
+      list-style: none;
+    }
+
+    .vendor-item {
+      padding: 1rem;
+      border-bottom: 1px solid var(--border-color);
+      display: flex;
+      align-items: center;
+    }
+
+    .vendor-item:last-child {
+      border-bottom: none;
+    }
+
+    .vendor-icon {
+      margin-right: 1rem;
+      color: var(--feu-green);
+      font-size: 1.2rem;
+    }
+
+    .vendor-info {
+      flex: 1;
+    }
+
+    .vendor-name {
+      font-weight: 500;
+      margin-bottom: 0.25rem;
+    }
+
+    .vendor-contact {
+      color: var(--text-light);
+      font-size: 0.9rem;
+    }
+
+    .vendor-rating {
+      color: var(--text-lighter);
+      font-size: 0.8rem;
+    }
+
+    .modal {
+      display: none;
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      background-color: rgba(0, 0, 0, 0.5);
+      z-index: 2000;
+      align-items: center;
+      justify-content: center;
+      padding: 1rem;
+    }
+
+    .modal.active {
+      display: flex;
+    }
+
+    .modal-content {
+      background: var(--card-bg);
+      border-radius: 12px;
+      width: 90%;
+      max-width: 700px;
+      max-height: 90vh;
+      overflow-y: auto;
+      box-shadow: 0 20px 60px rgba(0, 0, 0, 0.3);
+    }
+
+    .modal-header {
+      padding: 1.5rem;
+      border-bottom: 1px solid var(--border-color);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+
+    .modal-title {
+      font-size: 1.25rem;
+      font-weight: 500;
+      color: var(--text-dark);
+    }
+
+    .modal-close {
+      background: none;
+      border: none;
+      font-size: 1.5rem;
+      cursor: pointer;
+      color: var(--text-light);
+    }
+
+    .modal-body {
+      padding: 1.5rem;
+    }
+
+    .modal-footer {
+      padding: 1.5rem;
+      border-top: 1px solid var(--border-color);
+      display: flex;
+      justify-content: flex-end;
+      gap: 1rem;
+    }
+
+    .order-details {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 1.5rem;
     }
 
     @keyframes fadeIn {

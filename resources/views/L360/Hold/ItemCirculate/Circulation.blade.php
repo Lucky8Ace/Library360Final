@@ -7,6 +7,7 @@
   <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
   <link rel="stylesheet" href="{{ asset('css/circulate.css') }}">
   <style>
+
   </style>
 </head>
 <body>
@@ -27,8 +28,9 @@
       <div class="tab active" data-tab="checkout">Check Out</div>
       <div class="tab" data-tab="checkin">Check In</div>
       <div class="tab" data-tab="renewal">Renewal</div>
+      <div class="tab" data-tab="reservations">Reservations</div>
       <div class="tab" data-tab="patrons">Patrons</div>
-      <div class="tab" data-tab="items">Items</div>
+
       <div class="tab" data-tab="logs">Circulation Logs</div>
     </div>
 
@@ -140,6 +142,67 @@
         </div>
 
         <div id="renewal-msg" class="muted" style="margin-top:12px"></div>
+      </section>
+
+      <!-- RESERVATIONS -->
+      <section id="reservations" class="card" style="display:none">
+        <h3>Reservations — Place Holds</h3>
+
+        <div class="loan-period-container">
+          <div>
+            <label for="reservation-patron" class="required-field">Patron (ID or Barcode)</label>
+            <input id="reservation-patron" placeholder="e.g. PATRON001 or scan barcode" />
+            <div id="reservation-patron-error" class="error">Please enter a patron ID</div>
+          </div>
+          <div>
+            <label for="claim-date" class="required-field">Claim By Date</label>
+            <input id="claim-date" type="date" />
+          </div>
+        </div>
+
+        <div style="margin-top:12px">
+          <label for="reservation-barcode" class="required-field">Item Barcode</label>
+          <div style="display:flex;gap:8px;align-items:center">
+            <input id="reservation-barcode" placeholder="Scan or type item barcode" />
+            <button id="btn-add-reservation">Add</button>
+          </div>
+          <div id="reservation-barcode-error" class="error">Please enter an item barcode</div>
+          <div class="muted small" style="margin-top:6px">Added items will display below. You can change claim date before confirming.</div>
+        </div>
+
+        <div id="reservation-msg" class="muted" style="margin-top:12px"></div>
+
+        <!-- Items to Reserve (Temporary) -->
+        <div style="margin-top: 20px;">
+          <h4>Items to Reserve</h4>
+          <div class="list" id="reservation-temp-list">
+            <!-- Temporary reservation items will appear here -->
+          </div>
+          <div style="margin-top:10px;display:flex;justify-content:space-between;align-items:center">
+            <div class="muted">Total items to reserve: <span id="reservation-temp-total">0</span></div>
+          </div>
+        </div>
+
+        <!-- Active Reservations List -->
+        <div style="margin-top: 20px;">
+          <h4>Active Reservations</h4>
+          <div class="sort-controls">
+            <label for="reservation-sort">Sort by:</label>
+            <select id="reservation-sort">
+              <option value="date">Reservation Date</option>
+              <option value="claim">Claim Date</option>
+              <option value="patron">Patron</option>
+              <option value="item">Item</option>
+            </select>
+            <button id="btn-apply-reservation-sort">Apply Sort</button>
+          </div>
+          <div class="list" id="reservations-list">
+            <!-- Active reservations will appear here -->
+          </div>
+          <div style="margin-top:10px;display:flex;justify-content:space-between;align-items:center">
+            <div class="muted">Total active reservations: <span id="reservations-total">0</span></div>
+          </div>
+        </div>
       </section>
 
       <!-- PATRONS -->
@@ -323,7 +386,8 @@
       PATRONS:'koha_demo_patrons',
       ITEMS:'koha_demo_items',
       TRANSACTIONS:'koha_demo_transactions',
-      RENEWALS:'koha_demo_renewals'
+      RENEWALS:'koha_demo_renewals',
+      RESERVATIONS:'koha_demo_reservations' // New key
     }
 
     // load/save helpers
@@ -385,6 +449,30 @@
         save(S.TRANSACTIONS, sampleTransactions);
       }
       if(!localStorage.getItem(S.RENEWALS)) save(S.RENEWALS,[]);
+      if(!localStorage.getItem(S.RESERVATIONS)) {
+        // Add sample reservations
+        const sampleReservations = [
+          {
+            id: 'RES001',
+            barcode: 'ITEM0001',
+            patron: 'PATRON001',
+            patronName: 'Juan Dela Cruz',
+            reservedDate: new Date(Date.now() - 2*24*60*60*1000).toISOString(),
+            claimByDate: new Date(Date.now() + 5*24*60*60*1000).toISOString(),
+            status: 'active'
+          },
+          {
+            id: 'RES002',
+            barcode: 'ITEM0003',
+            patron: 'PATRON002',
+            patronName: 'Maria Santos',
+            reservedDate: new Date(Date.now() - 1*24*60*60*1000).toISOString(),
+            claimByDate: new Date(Date.now() + 3*24*60*60*1000).toISOString(),
+            status: 'active'
+          }
+        ];
+        save(S.RESERVATIONS, sampleReservations);
+      }
     }
 
     ensureSampleData();
@@ -392,11 +480,13 @@
     // App state
     const state = {
       checkoutItems:[],
+      reservationItems:[],
       loanPeriod:7,
       currentEditingPatron: null,
       currentRenewalItem: null,
       sortField: 'date',
-      sortOrder: 'desc'
+      sortOrder: 'desc',
+      reservationSort: 'date'
     }
 
     // ---------- Tabs ----------
@@ -615,7 +705,7 @@
         row.innerHTML = `
           <div class="checkout-item-info">
             <div><strong>${item.barcode}</strong></div>
-            <div class='muted small'>${itemData ? itemData.title : '(not in catalog)'}</div>
+            <div class='muted small'>${itemData ? itemData.title : '--'}</div>
           </div>
           <div class="checkout-item-actions">
             <button data-b='${item.barcode}' class='btn-remove-item' style='background:var(--danger)'>Remove</button>
@@ -924,6 +1014,397 @@
       setTimeout(() => renewalMsg.textContent = '', 4000);
     }
 
+    // ---------- Reservations Functionality ----------
+    function setupReservations() {
+      // Set default claim date to 7 days from now
+      const claimDateInput = qs('#claim-date');
+      const defaultClaimDate = new Date();
+      defaultClaimDate.setDate(defaultClaimDate.getDate() + 7);
+      claimDateInput.valueAsDate = defaultClaimDate;
+
+      // Add reservation item
+      qs('#btn-add-reservation').onclick = () => {
+        // Validate both fields before adding
+        const isPatronValid = validateReservationPatronField();
+        const isBarcodeValid = validateReservationBarcodeField();
+
+        if (!isPatronValid || !isBarcodeValid) {
+          qs('#reservation-msg').textContent='Please fill all required fields';
+          qs('#reservation-msg').style.color = 'var(--danger)';
+          setTimeout(()=>{
+            qs('#reservation-msg').textContent='';
+            qs('#reservation-msg').style.color = '';
+          }, 2000);
+          return;
+        }
+
+        const patronId = qs('#reservation-patron').value.trim();
+        const barcode = qs('#reservation-barcode').value.trim();
+        const claimDate = qs('#claim-date').value;
+
+        // REMOVED: Catalog validation check
+        // We no longer check if the item exists in the catalog
+
+        if(state.reservationItems.some(item => item.barcode === barcode)){
+          qs('#reservation-msg').textContent='Item already added';
+          qs('#reservation-msg').style.color = 'var(--danger)';
+          setTimeout(()=>{
+            qs('#reservation-msg').textContent='';
+            qs('#reservation-msg').style.color = '';
+          }, 1200);
+          return;
+        }
+
+        // Add item with claim date and status
+        state.reservationItems.push({
+          barcode,
+          claimDate: new Date(claimDate).toISOString(),
+          status: 'pending',
+          patronId: patronId
+        });
+
+        qs('#reservation-barcode').value='';
+        qs('#reservation-barcode').classList.remove('validation-success');
+        qs('#reservation-msg').textContent = 'Item added successfully';
+        qs('#reservation-msg').style.color = 'var(--accent)';
+        setTimeout(()=>{
+          qs('#reservation-msg').textContent='';
+          qs('#reservation-msg').style.color = '';
+        }, 1200);
+        renderReservationTempItems();
+      };
+
+      // Add validation on input fields
+      qs('#reservation-patron').addEventListener('input', validateReservationPatronField);
+      qs('#reservation-barcode').addEventListener('input', validateReservationBarcodeField);
+    }
+
+    // Render temporary reservation items in the form
+    function renderReservationTempItems(){
+      const el = qs('#reservation-temp-list');
+      el.innerHTML = '';
+
+      state.reservationItems.forEach((item, index) => {
+        const itemData = load(S.ITEMS).find(x=>x.barcode===item.barcode);
+        const row = document.createElement('div');
+        row.className = 'reservation-item';
+        row.innerHTML = `
+          <div class="reservation-item-info">
+            <div>
+              <strong>${item.barcode}</strong>
+              <span class="reservation-status status-pending">PENDING</span>
+            </div>
+            <div class='muted small'>${itemData ? itemData.title : '(not in catalog)'}</div>
+            <div class='muted small'>Claim by: ${new Date(item.claimDate).toLocaleDateString()}</div>
+          </div>
+          <div class="reservation-item-actions">
+            <button data-index='${index}' class='btn-confirm-reservation'>Confirm Reservation</button>
+            <button data-index='${index}' class='btn-remove-reservation' style='background:var(--danger)'>Remove</button>
+          </div>
+        `;
+        el.appendChild(row);
+      });
+
+      qs('#reservation-temp-total').textContent = state.reservationItems.length;
+
+      // Add event listeners for confirm and remove buttons
+      qsa('.btn-confirm-reservation').forEach(b=>{
+        b.onclick=()=>{
+          const index = parseInt(b.dataset.index);
+          confirmReservation(index);
+        }
+      });
+
+      qsa('.btn-remove-reservation').forEach(b=>{
+        b.onclick=()=>{
+          const index = parseInt(b.dataset.index);
+          state.reservationItems.splice(index, 1);
+          renderReservationTempItems();
+        }
+      });
+    }
+
+    // Confirm a single reservation
+    function confirmReservation(index) {
+      const item = state.reservationItems[index];
+      const patronId = item.patronId;
+
+      if(!patronId){
+        qs('#reservation-msg').textContent='Please enter a patron ID';
+        qs('#reservation-msg').style.color = 'var(--danger)';
+        setTimeout(()=>{
+          qs('#reservation-msg').textContent='';
+          qs('#reservation-msg').style.color = '';
+        }, 2000);
+        return;
+      }
+
+      const patron = load(S.PATRONS).find(x=>x.id===patronId || x.id.toLowerCase()===patronId.toLowerCase());
+      if(!patron){
+        qs('#reservation-msg').textContent='Patron not found';
+        qs('#reservation-msg').style.color = 'var(--danger)';
+        setTimeout(()=>{
+          qs('#reservation-msg').textContent='';
+          qs('#reservation-msg').style.color = '';
+        }, 2000);
+        return;
+      }
+
+      const reservations = load(S.RESERVATIONS);
+      const items = load(S.ITEMS);
+
+      // REMOVED: Catalog validation for reservation
+      // We no longer check if the item exists in catalog or is available
+
+      // Generate unique reservation ID
+      const reservationId = 'RES' + String(reservations.length + 1).padStart(3, '0');
+
+      // Add reservation
+      reservations.push({
+        id: reservationId,
+        barcode: item.barcode,
+        patron: patron.id,
+        patronName: patron.name,
+        reservedDate: nowISO(),
+        claimByDate: item.claimDate,
+        status: 'active'
+      });
+
+      save(S.RESERVATIONS, reservations);
+      qs('#reservation-msg').textContent = `Reservation confirmed for ${item.barcode}`;
+      qs('#reservation-msg').style.color = 'var(--accent)';
+
+      // Remove from temporary items
+      state.reservationItems.splice(index, 1);
+      renderReservationTempItems();
+      renderActiveReservations();
+      renderLogs();
+
+      setTimeout(()=>{
+        qs('#reservation-msg').textContent='';
+        qs('#reservation-msg').style.color = '';
+      }, 2500);
+    }
+
+    // Render active reservations
+    function renderActiveReservations(){
+      const reservations = load(S.RESERVATIONS);
+      const activeReservations = reservations.filter(r => r.status === 'active');
+      const el = qs('#reservations-list');
+      el.innerHTML = '';
+
+      if (activeReservations.length === 0) {
+        el.innerHTML = '<div class="muted" style="text-align: center; padding: 20px;">No active reservations</div>';
+        qs('#reservations-total').textContent = '0';
+        return;
+      }
+
+      // Sort reservations based on current sorting preference
+      const sortedReservations = sortReservations(activeReservations, state.reservationSort);
+
+      sortedReservations.forEach(reservation => {
+        const itemData = load(S.ITEMS).find(x=>x.barcode===reservation.barcode);
+        const claimDate = new Date(reservation.claimByDate);
+        const today = new Date();
+        const isExpiringSoon = (claimDate - today) / (1000 * 60 * 60 * 24) <= 2;
+        const isExpired = claimDate < today;
+
+        const row = document.createElement('div');
+        row.className = 'reservation-item';
+        row.innerHTML = `
+          <div class="reservation-item-info">
+            <div>
+              <strong>${reservation.barcode}</strong>
+              <span class="reservation-status ${isExpired ? 'status-expired' : 'status-active'}">
+                ${isExpired ? 'EXPIRED' : (isExpiringSoon ? 'EXPIRING SOON' : 'ACTIVE')}
+              </span>
+            </div>
+            <div class='muted small'>${itemData ? itemData.title : 'Unknown Item'}</div>
+            <div class="muted small">Reserved by: ${reservation.patronName} (${reservation.patron})</div>
+            <div class="muted small">Reserved on: ${new Date(reservation.reservedDate).toLocaleDateString()}</div>
+            <div class="${isExpiringSoon || isExpired ? 'muted' : ''}" style="${isExpiringSoon ? 'color:var(--accent-2)' : ''} ${isExpired ? 'color:var(--danger)' : ''}">
+              Claim by: ${claimDate.toLocaleDateString()} ${isExpiringSoon ? '(Expiring soon)' : ''} ${isExpired ? '(Expired)' : ''}
+            </div>
+          </div>
+          <div class="reservation-item-actions">
+            <button class="btn-claim-reservation" data-id="${reservation.id}" ${isExpired ? 'disabled style="background:var(--muted)"' : ''}>
+              ${isExpired ? 'Expired' : 'Claim'}
+            </button>
+            <button class="btn-cancel-reservation" data-id="${reservation.id}" style="background:var(--danger)">Cancel</button>
+          </div>
+        `;
+        el.appendChild(row);
+      });
+
+      qs('#reservations-total').textContent = activeReservations.length;
+
+      // Add event listeners for claim and cancel buttons
+      qsa('.btn-claim-reservation').forEach(btn => {
+        if (!btn.disabled) {
+          btn.addEventListener('click', () => {
+            const reservationId = btn.dataset.id;
+            claimReservation(reservationId);
+          });
+        }
+      });
+
+      qsa('.btn-cancel-reservation').forEach(btn => {
+        btn.addEventListener('click', () => {
+          const reservationId = btn.dataset.id;
+          cancelReservation(reservationId);
+        });
+      });
+    }
+
+    // Claim a reservation (mark as claimed and create checkout)
+    function claimReservation(reservationId) {
+      const reservations = load(S.RESERVATIONS);
+      const items = load(S.ITEMS);
+      const transactions = load(S.TRANSACTIONS);
+
+      const reservationIndex = reservations.findIndex(r => r.id === reservationId);
+      if (reservationIndex === -1) {
+        qs('#reservation-msg').textContent = 'Reservation not found';
+        qs('#reservation-msg').style.color = 'var(--danger)';
+        setTimeout(() => {
+          qs('#reservation-msg').textContent = '';
+          qs('#reservation-msg').style.color = '';
+        }, 3000);
+        return;
+      }
+
+      const reservation = reservations[reservationIndex];
+
+      // REMOVED: Catalog validation for reservation claim
+      // We no longer check if the item exists in catalog or is available
+
+      // Calculate due date (default 7 days from now)
+      const dueDate = new Date();
+      dueDate.setDate(dueDate.getDate() + 7);
+
+      // Update item in catalog if it exists
+      const itemIndex = items.findIndex(i => i.barcode === reservation.barcode);
+      if (itemIndex !== -1) {
+        // Mark item as unavailable if it exists in catalog
+        items[itemIndex].available = false;
+        save(S.ITEMS, items);
+      }
+
+      // Update reservation status
+      reservations[reservationIndex].status = 'claimed';
+      reservations[reservationIndex].claimedDate = nowISO();
+
+      // Create checkout transaction - this will show as "OUT" in logs
+      transactions.push({
+        type: 'checkout',
+        barcode: reservation.barcode,
+        patron: reservation.patron,
+        patronName: reservation.patronName,
+        due: dueDate.toISOString(),
+        ts: nowISO(),
+        fromReservation: reservationId
+      });
+
+      // Save changes
+      save(S.RESERVATIONS, reservations);
+      save(S.TRANSACTIONS, transactions);
+
+      // Update UI
+      renderActiveReservations();
+      renderItems();
+      renderLogs();
+
+      qs('#reservation-msg').textContent = `Reservation claimed and item checked out to ${reservation.patronName}`;
+      qs('#reservation-msg').style.color = 'var(--accent)';
+      setTimeout(() => {
+        qs('#reservation-msg').textContent = '';
+        qs('#reservation-msg').style.color = '';
+      }, 3000);
+    }
+
+    // Cancel a reservation
+    function cancelReservation(reservationId) {
+      if (!confirm('Are you sure you want to cancel this reservation?')) {
+        return;
+      }
+
+      const reservations = load(S.RESERVATIONS);
+      const reservationIndex = reservations.findIndex(r => r.id === reservationId);
+
+      if (reservationIndex === -1) {
+        qs('#reservation-msg').textContent = 'Reservation not found';
+        qs('#reservation-msg').style.color = 'var(--danger)';
+        setTimeout(() => {
+          qs('#reservation-msg').textContent = '';
+          qs('#reservation-msg').style.color = '';
+        }, 3000);
+        return;
+      }
+
+      // Update reservation status
+      reservations[reservationIndex].status = 'cancelled';
+      reservations[reservationIndex].cancelledDate = nowISO();
+
+      // Save changes
+      save(S.RESERVATIONS, reservations);
+
+      // Update UI
+      renderActiveReservations();
+      renderLogs();
+
+      qs('#reservation-msg').textContent = 'Reservation cancelled';
+      qs('#reservation-msg').style.color = 'var(--accent)';
+      setTimeout(() => {
+        qs('#reservation-msg').textContent = '';
+        qs('#reservation-msg').style.color = '';
+      }, 3000);
+    }
+
+    // Sort reservations
+    function sortReservations(reservations, field) {
+      return reservations.sort((a, b) => {
+        let aValue, bValue;
+
+        switch(field) {
+          case 'date':
+            aValue = new Date(a.reservedDate);
+            bValue = new Date(b.reservedDate);
+            break;
+          case 'claim':
+            aValue = new Date(a.claimByDate);
+            bValue = new Date(b.claimByDate);
+            break;
+          case 'patron':
+            aValue = a.patronName.toLowerCase();
+            bValue = b.patronName.toLowerCase();
+            break;
+          case 'item':
+            aValue = a.barcode.toLowerCase();
+            bValue = b.barcode.toLowerCase();
+            break;
+          default:
+            aValue = new Date(a.reservedDate);
+            bValue = new Date(b.reservedDate);
+        }
+
+        return aValue > bValue ? 1 : aValue < bValue ? -1 : 0;
+      });
+    }
+
+    // Set up reservation sorting
+    function setupReservationSorting() {
+      const reservationSort = qs('#reservation-sort');
+      const applySortBtn = qs('#btn-apply-reservation-sort');
+
+      // Set initial value from state
+      reservationSort.value = state.reservationSort;
+
+      applySortBtn.addEventListener('click', () => {
+        state.reservationSort = reservationSort.value;
+        renderActiveReservations();
+      });
+    }
+
     // ---------- Logs Sorting Functionality ----------
     function sortLogs(logs, field, order) {
       return logs.sort((a, b) => {
@@ -963,6 +1444,7 @@
     function renderLogs(){
       const txs = load(S.TRANSACTIONS);
       const renewals = load(S.RENEWALS);
+      const reservations = load(S.RESERVATIONS);
 
       // Combine transactions and renewals for display
       const allLogs = [...txs];
@@ -976,6 +1458,31 @@
           ts: renewal.renewedAt,
           extensionDays: renewal.extensionDays
         });
+      });
+
+      // Add reservation events to logs
+      reservations.forEach(reservation => {
+        if (reservation.status === 'claimed') {
+          // Don't log claimed reservations as they are already logged as checkouts
+        } else if (reservation.status === 'cancelled') {
+          allLogs.push({
+            type: 'reservation-cancelled',
+            barcode: reservation.barcode,
+            patron: reservation.patron,
+            patronName: reservation.patronName,
+            ts: reservation.cancelledDate,
+            reservationId: reservation.id
+          });
+        } else {
+          allLogs.push({
+            type: 'reservation',
+            barcode: reservation.barcode,
+            patron: reservation.patron,
+            patronName: reservation.patronName,
+            ts: reservation.reservedDate,
+            reservationId: reservation.id
+          });
+        }
       });
 
       // Sort logs based on current sorting preferences
@@ -1003,6 +1510,22 @@
               <div class='muted small'>Extended by ${log.extensionDays} days · ${new Date(log.ts).toLocaleString()}</div>
             </div>
             <div class='muted small'>New due: ${new Date(log.due).toLocaleDateString()}</div>
+          `;
+        } else if (log.type === 'reservation') {
+          r.innerHTML = `
+            <div>
+              <strong>RESERVATION — ${log.barcode}</strong>
+              <div class='muted small'>by ${log.patronName} (${log.patron}) · ${new Date(log.ts).toLocaleString()}</div>
+            </div>
+            <div class='muted small'>Reserved</div>
+          `;
+        } else if (log.type === 'reservation-cancelled') {
+          r.innerHTML = `
+            <div>
+              <strong>RESERVATION CANCELLED — ${log.barcode}</strong>
+              <div class='muted small'>by ${log.patronName} (${log.patron}) · ${new Date(log.ts).toLocaleString()}</div>
+            </div>
+            <div class='muted small'>Cancelled</div>
           `;
         } else {
           r.innerHTML = `
@@ -1068,6 +1591,39 @@
       }
     }
 
+    // Validation functions for reservation fields
+    function validateReservationPatronField() {
+      const patronInput = qs('#reservation-patron');
+      const errorElement = qs('#reservation-patron-error');
+
+      if (!patronInput.value.trim()) {
+        patronInput.classList.add('validation-error');
+        errorElement.style.display = 'block';
+        return false;
+      } else {
+        patronInput.classList.remove('validation-error');
+        patronInput.classList.add('validation-success');
+        errorElement.style.display = 'none';
+        return true;
+      }
+    }
+
+    function validateReservationBarcodeField() {
+      const barcodeInput = qs('#reservation-barcode');
+      const errorElement = qs('#reservation-barcode-error');
+
+      if (!barcodeInput.value.trim()) {
+        barcodeInput.classList.add('validation-error');
+        errorElement.style.display = 'block';
+        return false;
+      } else {
+        barcodeInput.classList.remove('validation-error');
+        barcodeInput.classList.add('validation-success');
+        errorElement.style.display = 'none';
+        return true;
+      }
+    }
+
     // Theme toggle functionality
     function setThemeIcon() {
       const isDay = document.documentElement.classList.contains('day-mode');
@@ -1085,6 +1641,8 @@
       renderPatrons();
       renderItems();
       renderCheckoutItems();
+      renderReservationTempItems();
+      renderActiveReservations();
       renderLogs();
     }
 
@@ -1092,6 +1650,8 @@
     function initApp() {
       setupTabs();
       setupSorting();
+      setupReservations();
+      setupReservationSorting();
       renderAll();
       setThemeIcon();
     }

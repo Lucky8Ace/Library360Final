@@ -59,12 +59,12 @@
               <!-- RD Navbar Nav-->
               <ul class="rd-navbar-nav">
 
-                <li class="rd-nav-item"><a class="rd-nav-link" href="#">BORROW</a>
+                <li class="rd-nav-item"><a class="rd-nav-link" href="#">Action</a>
                   <!-- RD Navbar Dropdown-->
                   <ul class="rd-menu rd-navbar-dropdown">
-                    <li class="rd-dropdown-item"><a class="rd-dropdown-link" href="movies-1.html">action1</a></li>
-                    <li class="rd-dropdown-item"><a class="rd-dropdown-link" href="movies-2.html">action2</a></li>
-                    <li class="rd-dropdown-item"><a class="rd-dropdown-link" href="movies-3.html">action3</a></li>
+                    <li class="rd-dropdown-item"><a class="rd-dropdown-link" href="{{ route('search') }}">Search</a></li>
+                    <li class="rd-dropdown-item"><a class="rd-dropdown-link" href="{{ route('Transaction') }}">Transaction</a></li>
+                    <li class="rd-dropdown-item"><a class="rd-dropdown-link" href="movies-3.html">History</a></li>
                   </ul>
                 </li>
                 <li class="rd-nav-item"><a class="rd-nav-link" href="blog.html">Notifications</a>
@@ -97,25 +97,147 @@
                 </li>
                 <li class="rd-nav-item"><a class="rd-nav-link" href="#">My Account</a>
                   <!-- RD Navbar Megamenu-->
-                  <ul class="rd-menu rd-navbar-megamenu">
+                 <ul class="rd-menu rd-navbar-megamenu">
+  <li class="rd-megamenu-item">
+    <p class="rd-megamenu-title">Account</p>
+    <div class="rd-megamenu-block">
+
+      <ul class="rd-megamenu-list" style="display: flex; align-items: center; gap: 10px;">
+        @auth
+          {{-- Profile Circle --}}
+          <li class="rd-megamenu-list-item" style="list-style: none;">
+            <div style="
+              width: 45px;
+              height: 45px;
+              border-radius: 50%;
+              background: linear-gradient(135deg, #006633, #ffd100);
+              display: flex;
+              align-items: center;
+              justify-content: center;
+              font-weight: 700;
+              color: white;
+              font-size: 20px;
+              text-transform: uppercase;
+              box-shadow: 0 2px 4px rgba(0,0,0,0.2);
+            ">
+              {{ strtoupper(substr(Auth::user()->name, 0, 1)) }}
+            </div>
+          </li>
+
+          {{-- User Info --}}
+          <li class="rd-megamenu-list-item">
+            <span class="rd-megamenu-list-text" style="font-weight: 600; color: #222;">
+              Name: {{ Auth::user()->name }}
+            </span><br>
+            <span class="rd-megamenu-list-text" style="font-weight: 600; color: #222;">
+              Email: {{ Auth::user()->email }}
+            </span>
+          </li>
+
+        @else
+          {{-- Guest Avatar --}}
+          <li class="rd-megamenu-list-item" style="list-style: none;">
+            <div style="
+              width: 45px;
+              height: 45px;
+              border-radius: 50%;
+              background: #ccc;
+              display: flex;
+              align-items: center;
+              justify-content: center;
+              font-weight: 700;
+              color: #555;
+              font-size: 20px;
+            ">
+              G
+            </div>
+          </li>
+          <li class="rd-megamenu-list-item">
+            <span class="rd-megamenu-list-text" style="font-weight: 600; color: #222;">Guest</span>
+          </li>
+        @endauth
+      </ul>
+
+      <ul class="rd-megamenu-list">
+        <li class="rd-megamenu-list-item"><a class="rd-megamenu-list-link" href="edit-profile.html">Edit Profile</a></li>
+        <li class="rd-megamenu-list-item"><a class="rd-megamenu-list-link" href="signout.html">Sign Out</a></li>
+        <li class="rd-megamenu-list-item"><a class="rd-megamenu-list-link" href="userdata.html">User Data</a></li>
+      </ul>
+
+    </div>
+  </li>
+</ul>
+                    <ul class="rd-menu rd-navbar-megamenu">
                     <li class="rd-megamenu-item">
-                      <p class="rd-megamenu-title">Account</p>
-                      <div class="rd-megamenu-block">
-                        <ul class="rd-megamenu-list">
-                          <li class="rd-megamenu-list-item"><span class="rd-megamenu-list-text">Name: [Your Name]</span></li>
-                          <li class="rd-megamenu-list-item"><span class="rd-megamenu-list-text">ID: [User ID]</span></li>
-                          <li class="rd-megamenu-list-item"><span class="rd-megamenu-list-text">Email: [user@email.com]</span></li>
+                        <p class="rd-megamenu-title">Account</p>
+                        <div class="rd-megamenu-block">
+
+                        <ul class="rd-megamenu-list" style="display: flex; align-items: center; gap: 10px;">
+                            @auth
+                            {{-- Profile Circle --}}
+                            <li class="rd-megamenu-list-item" style="list-style: none;">
+                                <div style="
+                                width: 45px;
+                                height: 45px;
+                                border-radius: 50%;
+                                background: linear-gradient(135deg, #006633, #ffd100);
+                                display: flex;
+                                align-items: center;
+                                justify-content: center;
+                                font-weight: 700;
+                                color: white;
+                                font-size: 20px;
+                                text-transform: uppercase;
+                                box-shadow: 0 2px 4px rgba(0,0,0,0.2);
+                                ">
+                                {{ strtoupper(substr(Auth::user()->name, 0, 1)) }}
+                                </div>
+                            </li>
+
+                            {{-- User Info --}}
+                            <li class="rd-megamenu-list-item">
+                                <span class="rd-megamenu-list-text" style="font-weight: 600; color: #222;">
+                                Name: {{ Auth::user()->name }}
+                                </span><br>
+                                <span class="rd-megamenu-list-text" style="font-weight: 600; color: #222;">
+                                Email: {{ Auth::user()->email }}
+                                </span>
+                            </li>
+
+                            @else
+                            {{-- Guest Avatar --}}
+                            <li class="rd-megamenu-list-item" style="list-style: none;">
+                                <div style="
+                                width: 45px;
+                                height: 45px;
+                                border-radius: 50%;
+                                background: #ccc;
+                                display: flex;
+                                align-items: center;
+                                justify-content: center;
+                                font-weight: 700;
+                                color: #555;
+                                font-size: 20px;
+                                ">
+                                G
+                                </div>
+                            </li>
+                            <li class="rd-megamenu-list-item">
+                                <span class="rd-megamenu-list-text" style="font-weight: 600; color: #222;">Guest</span>
+                            </li>
+                            @endauth
                         </ul>
+
                         <ul class="rd-megamenu-list">
-                          <li class="rd-megamenu-list-item"><a class="rd-megamenu-list-link" href="edit-profile.html">Edit Profile</a></li>
-                          <li class="rd-megamenu-list-item"><a class="rd-megamenu-list-link" href="signout.html">Sign Out</a></li>
-                          <li class="rd-megamenu-list-item"><a class="rd-megamenu-list-link" href="signout.html">User Data</a></li>
+                            <li class="rd-megamenu-list-item"><a class="rd-megamenu-list-link" href="edit-profile.html">Edit Profile</a></li>
+                            <li class="rd-megamenu-list-item"><a class="rd-megamenu-list-link" href="signout.html">Sign Out</a></li>
+                            <li class="rd-megamenu-list-item"><a class="rd-megamenu-list-link" href="userdata.html">User Data</a></li>
                         </ul>
-                      </div>
+
+                        </div>
                     </li>
-                  </ul>
-                </li>
-              </ul>
+                    </ul>
+
             </div>
             <!--RD Navbar Search-->
             <div class="rd-navbar-search">
@@ -171,7 +293,7 @@
 
                       <!--- FOR TESTING PURPOSES ONLY --->
                       <img
-                        src="{{ $book && $book['image_gridfs_id'] ? url('/books/image/' . (string)$book['image_gridfs_id']) : asset('storage/proxy-image.jpg') }}"
+
                         alt="Book Image"
                         width="422"
                         height="522" />
