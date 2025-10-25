@@ -1,5 +1,4 @@
 <!DOCTYPE html>
-<!DOCTYPE html>
 <html lang="en">
 <head>
     <meta charset="UTF-8">
@@ -7,50 +6,7 @@
     <link rel="stylesheet" href="{{ asset('css/Edit.css') }}">
     <title>Edit Profile | Library|360</title>
     <style>
-        /* Additional styles for password toggle */
-        .password-input-wrapper {
-            position: relative;
-            width: 100%;
-        }
 
-        .password-toggle {
-            position: absolute;
-            right: 12px;
-            top: 50%;
-            transform: translateY(-50%);
-            background: none;
-            border: none;
-            cursor: pointer;
-            color: #6c757d;
-            padding: 0;
-            width: 20px;
-            height: 20px;
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            opacity: 0.7;
-            transition: opacity 0.2s ease;
-        }
-
-        .password-toggle:hover {
-            opacity: 1;
-        }
-
-        .toggle-icon {
-            width: 18px;
-            height: 18px;
-            stroke: currentColor;
-            stroke-width: 1.5;
-            fill: none;
-            stroke-linecap: round;
-            stroke-linejoin: round;
-        }
-
-        /* Make password fields longer */
-        .password-section .form-input {
-            width: 100%;
-            padding-right: 40px; /* Space for the eye icon */
-        }
     </style>
 </head>
 <body>
@@ -102,7 +58,7 @@
                             <span class="field-hint">Email cannot be changed</span>
                         </div>
 
-                        <!-- Password Section -->
+                        <!-- Password Section with Wider Fields -->
                         <div class="password-section full-width">
                             <h3 class="password-title">Change Password</h3>
                             <p class="password-note">Leave these fields blank if you don't want to change your password</p>
@@ -127,7 +83,10 @@
                                 <div class="form-group">
                                     <label for="password">New Password</label>
                                     <div class="password-input-wrapper">
-                                        <input type="password" id="password" name="password" class="form-input @error('password') error @enderror">
+                                        <input type="password" id="password" name="password"
+                                               class="form-input @error('password') error @enderror"
+                                               pattern="^(?=.*[a-z])(?=.*[A-Z])(?=.*\d)(?=.*[@$!%*?&])[A-Za-z\d@$!%*?&]{8,}$"
+                                               title="Password must contain at least 8 characters, including uppercase, lowercase, number and special character">
                                         <button type="button" class="password-toggle" onclick="togglePasswordVisibility('password', this)">
                                             <svg class="toggle-icon" viewBox="0 0 24 24">
                                                 <path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"></path>
@@ -151,6 +110,18 @@
                                             </svg>
                                         </button>
                                     </div>
+                                </div>
+
+                                <!-- Password Requirements -->
+                                <div class="password-requirements">
+                                    <h4>Password Requirements:</h4>
+                                    <ul>
+                                        <li>At least 8 characters long</li>
+                                        <li>Contains at least one uppercase letter</li>
+                                        <li>Contains at least one lowercase letter</li>
+                                        <li>Contains at least one number</li>
+                                        <li>Contains at least one special character (@$!%*?&)</li>
+                                    </ul>
                                 </div>
                             </div>
                         </div>
@@ -195,7 +166,23 @@
         function updateProfileInitial() {
             const name = document.getElementById('name').value;
             const initial = name.charAt(0).toUpperCase();
-            document.getElementById('profileInitial').textContent = initial;
+            const profilePicturePreview = document.getElementById('profilePicturePreview');
+
+            // Only update if we're showing the initial (not a profile picture)
+            if (profilePicturePreview.querySelector('img') === null) {
+                // Check if we already have an initial span
+                let profileInitial = document.getElementById('profileInitial');
+
+                if (!profileInitial) {
+                    // Create the initial span if it doesn't exist
+                    profileInitial = document.createElement('span');
+                    profileInitial.id = 'profileInitial';
+                    profilePicturePreview.innerHTML = '';
+                    profilePicturePreview.appendChild(profileInitial);
+                }
+
+                profileInitial.textContent = initial;
+            }
         }
 
         // Toggle password visibility
@@ -225,6 +212,15 @@
             if (password && password !== passwordConfirmation) {
                 alert('New passwords do not match!');
                 return;
+            }
+
+            // Validate password pattern if password is provided
+            if (password) {
+                const passwordPattern = /^(?=.*[a-z])(?=.*[A-Z])(?=.*\d)(?=.*[@$!%*?&])[A-Za-z\d@$!%*?&]{8,}$/;
+                if (!passwordPattern.test(password)) {
+                    alert('Password does not meet the requirements. Please check the password requirements below the field.');
+                    return;
+                }
             }
 
             const formData = new FormData(this);
@@ -260,6 +256,12 @@
                 console.error('Error:', error);
                 alert('An error occurred while updating the profile.');
             }
+        });
+
+        // Initialize the profile initial on page load
+        document.addEventListener('DOMContentLoaded', function() {
+            // Make sure the initial is set correctly based on the current name
+            updateProfileInitial();
         });
     </script>
 </body>

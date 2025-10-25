@@ -3,6 +3,9 @@
 namespace App\Models;
 
 use MongoDB\Laravel\Auth\User as Authenticatable;
+use Illuminate\Database\Eloquent\Factories\HasFactory;
+use Illuminate\Notifications\Notifiable;
+use Laravel\Sanctum\HasApiTokens;
 
 class User extends Authenticatable
 {
@@ -13,7 +16,21 @@ class User extends Authenticatable
         'name',
         'email',
         'password',
+        'patron_id',
+        'firstname',
+        'surname',
+        'phone',
+        'category',
+        'year_level',
+        'course',
+        'notes',
     ];
+
+
+
+
+
+
 }
 
 

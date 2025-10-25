@@ -1,6 +1,8 @@
 <?php
 use App\Http\Controllers\UserController;
 use App\Http\Controllers\AuthController;
+use App\Http\Controllers\PatronController;
+
 use Illuminate\Support\Facades\Route;
 use Illuminate\Http\Request;
 use MongoDB\Client;
@@ -30,12 +32,14 @@ Route::get('/', function () {
     $users = $db->users->find()->toArray();
     $book = $db->books->findOne(); // first book
 
-    return view('L360.Index.login', [
+    return view('L360.Account.Provider.patronmanagement', [
     'users' => $users,
     'book'  => $book,
     ]);
 
 });
+
+
 
 
 // Login Routes
@@ -46,6 +50,8 @@ Route::post('/logout', [AuthController::class, 'logout'])->name('logout');
 // Password Reset Routes
 Route::get('/forgot-password', [AuthController::class, 'showForgotPasswordForm'])->name('password.request');
 Route::post('/forgot-password', [AuthController::class, 'sendResetLink'])->name('password.email');
+
+
 
 
 
@@ -84,6 +90,11 @@ Route::get('/circulation', function () {
 Route::get('/reports', function () {
     return view(view: 'L360.Report.reportmodule');
 })->name('reports');
+
+
+
+Route::post('/add-patron', [PatronController::class, 'store'])->name('add.patron');
+
 
 
 Route::middleware(['auth'])->group(function () {
