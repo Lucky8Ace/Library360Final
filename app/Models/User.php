@@ -1,6 +1,7 @@
 <?php
 
 namespace App\Models;
+use App\Http\Controllers\PatronController;
 
 use MongoDB\Laravel\Auth\User as Authenticatable;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
@@ -13,18 +14,24 @@ class User extends Authenticatable
     protected $collection = 'users';
 
     protected $fillable = [
-        'name',
-        'email',
-        'password',
         'patron_id',
         'firstname',
         'surname',
+        'email',
         'phone',
         'category',
         'year_level',
         'course',
         'notes',
+        'password',
+        'name',
     ];
+
+
+    public function getRouteKeyName()
+{
+    return 'patron_id'; // This tells Laravel to use patron_id for route binding
+}
 
 
 

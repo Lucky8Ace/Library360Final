@@ -6,6 +6,10 @@
   <meta name="csrf-token" content="{{ csrf_token() }}">
   <title>Patron Management Module</title>
   <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+  <script>
+        const PATRON_UPDATE_URL = "{{ url('patrons') }}";
+        const CSRF_TOKEN = "{{ csrf_token() }}";
+  </script>
   <style>
     :root {
       --bg: #0f1724;
@@ -21,6 +25,8 @@
       --card-gradient: linear-gradient(180deg, rgba(255,255,255,0.02), rgba(255,255,255,0.015));
       font-family: Inter, ui-sans-serif, system-ui, Arial, Helvetica, sans-serif;
     }
+
+
 
     /* Light / day theme overrides */
     :root.day-mode {
@@ -538,9 +544,10 @@
 
         <!-- Minimalist Icons -->
         <button type="button" id="toggle-password" title="Show/Hide Password"
-            style="position:absolute;right:36px;background:none;border:none;cursor:pointer;">
-            <i class="fas fa-eye"></i>
+            style="position:absolute; right:36px; background:none; border:none; cursor:pointer; color:black;">
+            <i class="fas fa-eye" style="color:rgb(29, 158, 61);"></i>
         </button>
+
         <button type="button" id="generate-password" title="Generate New Password"
             style="position:absolute;right:6px;background:none;border:none;cursor:pointer;">
             <i class="fas fa-rotate"></i>
@@ -645,113 +652,145 @@
     </footer>
   </div>
 
-  <!-- Edit Patron Modal -->
-  <div class="modal edit-patron-modal" id="edit-patron-modal">
+
+      <!-- EDIT MODAL Section -->
+<div class="modal edit-patron-modal" id="edit-patron-modal">
     <div class="modal-content">
-      <div class="modal-header">
-        <h3>Edit Patron</h3>
-        <button class="modal-close" id="close-edit-patron-modal">&times;</button>
-      </div>
-      <form id="edit-patron-form">
-        <div class="grid">
-          <div>
-            <div class="form-section">
-              <h3>Personal Information</h3>
-              <label for="edit-patron-id" class="required">Patron ID</label>
-              <input type="text" id="edit-patron-id" readonly>
+        <div class="modal-header">
+            <h3>Edit Patron</h3>
+            <button type="button" class="modal-close" id="close-edit-patron-modal">&times;</button>
+        </div>
+        <form id="edit-patron-form" data-url="{{ route('patrons.update', ['id' => 0]) }}">
 
-              <label for="edit-firstname" class="required">First Name</label>
-              <input type="text" id="edit-firstname" required>
-              <div id="edit-firstname-error" class="error">Please enter a first name</div>
 
-              <label for="edit-surname" class="required">Surname</label>
-              <input type="text" id="edit-surname" required>
-              <div id="edit-surname-error" class="error">Please enter a surname</div>
+            @csrf
+            @method('PUT')
+            <!-- Hidden MongoDB ID -->
+            <input type="hidden" name="id" id="edit-db-id" value="">
 
-              <label for="edit-email" class="required">Email Address</label>
-              <input type="email" id="edit-email" required>
-              <div id="edit-email-error" class="error">Please enter a valid email address</div>
 
-              <label for="edit-phone">Phone Number</label>
-              <input type="tel" id="edit-phone">
+
+            <div class="grid">
+                <div>
+                    <div class="form-section">
+                        <h3>Personal Information</h3>
+                        <label for="edit-patron-id" class="required">Patron ID</label>
+                        <input type="text" id="edit-patron-id" name="patron_id" readonly>
+
+                        <label for="edit-firstname" class="required">First Name</label>
+                        <input type="text" id="edit-firstname" name="firstname" required>
+                        <div id="edit-firstname-error" class="error" style="display:none;">Please enter a first name</div>
+
+                        <label for="edit-surname" class="required">Surname</label>
+                        <input type="text" id="edit-surname" name="surname" required>
+                        <div id="edit-surname-error" class="error" style="display:none;">Please enter a surname</div>
+
+                        <label for="edit-email" class="required">Email Address</label>
+                        <input type="email" id="edit-email" name="email" required>
+                        <div id="edit-email-error" class="error" style="display:none;">Please enter a valid email address</div>
+
+                        <label for="edit-phone">Phone Number</label>
+                        <input type="tel" id="edit-phone" name="phone">
+                    </div>
+                </div>
+
+                <div>
+                    <div class="form-section">
+                        <h3>Membership Details</h3>
+                        <label for="edit-category" class="required">Patron Category</label>
+                        <select id="edit-category" name="category" required>
+                            <option value="">Select a category</option>
+                            <!-- dynamically populate categories -->
+                        </select>
+                        <div id="edit-category-error" class="error" style="display:none;">Please select a category</div>
+
+                        <label for="edit-year-level" class="required">Year Level</label>
+                        <select id="edit-year-level" name="year_level" required>
+                            <option value="">Select year level</option>
+                            <optgroup label="Basic Education">
+                                <option value="Elementary">Elementary</option>
+                                <option value="Junior High School">Junior High School</option>
+                                <option value="Senior High School">Senior High School</option>
+                            </optgroup>
+                            <optgroup label="College">
+                                <option value="1st Year">1st Year</option>
+                                <option value="2nd Year">2nd Year</option>
+                                <option value="3rd Year">3rd Year</option>
+                                <option value="4th Year">4th Year</option>
+                                <option value="5th Year">5th Year</option>
+                            </optgroup>
+                            <optgroup label="Postgraduate">
+                                <option value="Graduate">Graduate</option>
+                            </optgroup>
+                            <option value="Not a Student">Not a Student</option>
+                        </select>
+                        <div id="edit-year-level-error" class="error" style="display:none;">Please select a year level</div>
+
+                        <label for="edit-course" class="required">Course/Program</label>
+                        <select id="edit-course" name="course" required>
+                            <option value="">Select course/program</option>
+                            <optgroup label="College of Engineering and Technology">
+                                <option value="BS Computer Science">BS Computer Science</option>
+                                <option value="BS Information Technology">BS Information Technology</option>
+                                <option value="BS Computer Engineering">BS Computer Engineering</option>
+                            </optgroup>
+                            <optgroup label="College of Business and Accountancy">
+                                <option value="BS Business Administration">BS Business Administration</option>
+                                <option value="BS Accountancy">BS Accountancy</option>
+                                <option value="BS Management Accounting">BS Management Accounting</option>
+                            </optgroup>
+                            <optgroup label="College of Education">
+                                <option value="BSEd English">BSEd English</option>
+                                <option value="BSEd Mathematics">BSEd Mathematics</option>
+                                <option value="BEEd">BEEd (Bachelor of Elementary Education)</option>
+                            </optgroup>
+                            <optgroup label="College of Arts and Sciences">
+                                <option value="BA Communication">BA Communication</option>
+                                <option value="BA Psychology">BA Psychology</option>
+                            </optgroup>
+                            <option value="Other">Other (Not Listed)</option>
+                        </select>
+                        <div id="edit-course-error" class="error" style="display:none;">Please select a course/program</div>
+
+                        <!-- PASSWORD FIELD -->
+                        <label for="edit-password">Password</label>
+                        <div class="password-wrapper" style="display:flex;align-items:center;gap:6px;position:relative;">
+                            <input type="password" id="edit-password" name="password"
+                                pattern="^(?=.*[a-z])(?=.*[A-Z])(?=.*\d{5,})(?=.*[@$!%*?&])[A-Za-z\d@$!%*?&]{8,}$"
+                                title="Must contain at least 8 characters, including uppercase, lowercase, at least 5 numbers, and one special character"
+                                style="flex:1;padding-right:70px;">
+
+                            <button type="button" id="edit-toggle-password" title="Show/Hide Password"
+                                style="position:absolute; right:36px; background:none; border:none; cursor:pointer; color:black;">
+                                <i class="fas fa-eye" style="color:rgb(29, 158, 61);"></i>
+                            </button>
+
+                            <button type="button" id="edit-generate-password" title="Generate New Password"
+                                style="position:absolute;right:6px;background:none;border:none;cursor:pointer;">
+                                <i class="fas fa-rotate"></i>
+                            </button>
+                        </div>
+                        <small class="muted">Leave blank to keep current password. Auto-generated password meets all security requirements.</small>
+                    </div>
+                </div>
             </div>
-          </div>
 
-          <div>
             <div class="form-section">
-              <h3>Membership Details</h3>
-              <label for="edit-category" class="required">Patron Category</label>
-              <select id="edit-category" required>
-                <option value="">Select a category</option>
-                <!-- Categories will be dynamically populated -->
-              </select>
-              <div id="edit-category-error" class="error">Please select a category</div>
-
-              <label for="edit-year-level" class="required">Year Level</label>
-              <select id="edit-year-level" required>
-                <option value="">Select year level</option>
-                <optgroup label="Basic Education">
-                    <option value="Elementary">Elementary</option>
-                    <option value="Junior High School">Junior High School</option>
-                    <option value="Senior High School">Senior High School</option>
-                </optgroup>
-                <optgroup label="College">
-                    <option value="1st Year">1st Year</option>
-                    <option value="2nd Year">2nd Year</option>
-                    <option value="3rd Year">3rd Year</option>
-                    <option value="4th Year">4th Year</option>
-                    <option value="5th Year">5th Year</option>
-                </optgroup>
-                <optgroup label="Postgraduate">
-                    <option value="Graduate">Graduate</option>
-                </optgroup>
-                <option value="Not a Student">Not a Student</option>
-              </select>
-              <div id="edit-year-level-error" class="error">Please select a year level</div>
-
-              <label for="edit-course" class="required">Course/Program</label>
-              <select id="edit-course" required>
-                <option value="">Select course/program</option>
-                <optgroup label="College of Engineering and Technology">
-                    <option value="BS Computer Science">BS Computer Science</option>
-                    <option value="BS Information Technology">BS Information Technology</option>
-                    <option value="BS Computer Engineering">BS Computer Engineering</option>
-                </optgroup>
-                <optgroup label="College of Business and Accountancy">
-                    <option value="BS Business Administration">BS Business Administration</option>
-                    <option value="BS Accountancy">BS Accountancy</option>
-                    <option value="BS Management Accounting">BS Management Accounting</option>
-                </optgroup>
-                <optgroup label="College of Education">
-                    <option value="BSEd English">BSEd English</option>
-                    <option value="BSEd Mathematics">BSEd Mathematics</option>
-                    <option value="BEEd">BEEd (Bachelor of Elementary Education)</option>
-                </optgroup>
-                <optgroup label="College of Arts and Sciences">
-                    <option value="BA Communication">BA Communication</option>
-                    <option value="BA Psychology">BA Psychology</option>
-                </optgroup>
-                <option value="Other">Other (Not Listed)</option>
-              </select>
-              <div id="edit-course-error" class="error">Please select a course/program</div>
+                <h3>Additional Information</h3>
+                <label for="edit-notes">Notes</label>
+                <textarea id="edit-notes" name="notes" rows="2"></textarea>
             </div>
-          </div>
-        </div>
 
-        <div class="form-section">
-          <h3>Additional Information</h3>
-          <label for="edit-notes">Notes</label>
-          <textarea id="edit-notes" rows="2"></textarea>
-        </div>
-
-        <div class="modal-actions">
-          <button type="submit" id="update-patron"><i class="fas fa-save"></i> Update Patron</button>
-          <button type="button" id="cancel-edit-patron" style="background:var(--danger)">Cancel</button>
-        </div>
-        <div id="edit-form-message" class="muted" style="margin-top:12px;"></div>
-      </form>
+            <div class="modal-actions">
+                <button type="submit" id="update-patron"><i class="fas fa-save"></i> Update Patron</button>
+                <button type="button" id="cancel-edit-patron" style="background:var(--danger)"><i class="fas fa-times"></i> Cancel</button>
+            </div>
+            <div id="edit-form-message" class="muted" style="margin-top:12px;"></div>
+        </form>
     </div>
-  </div>
+</div>
+
+
 
   <!-- Delete Confirmation Modal -->
   <div class="modal" id="delete-modal">
@@ -773,8 +812,150 @@
     <i class="fas fa-moon"></i>
   </button>
 
-  <script>
-    const qs = (s, el = document) => el.querySelector(s);
+
+<script>
+
+document.addEventListener('DOMContentLoaded', () => {
+    const editForm = document.getElementById('edit-patron-form');
+    const editModal = document.getElementById('edit-patron-modal');
+    const closeBtn = document.getElementById('close-edit-patron-modal');
+    const cancelBtn = document.getElementById('cancel-edit-patron');
+    const messageBox = document.getElementById('edit-form-message');
+    const passwordInput = document.getElementById('edit-password');
+    const toggleBtn = document.getElementById('edit-toggle-password');
+    const generateBtn = document.getElementById('edit-generate-password');
+
+    // CSRF and URL constants
+    const PATRON_UPDATE_URL = editForm.dataset.url; // safer way to pass URL
+    const CSRF_TOKEN = document.querySelector('meta[name="csrf-token"]').getAttribute('content');
+
+    // -------------------------
+    // Close modal handlers
+    // -------------------------
+    const closeModal = () => editModal.style.display = 'none';
+    closeBtn.addEventListener('click', closeModal);
+    cancelBtn.addEventListener('click', closeModal);
+
+    // -------------------------
+    // Eye icon toggle functionality
+    // -------------------------
+    if (passwordInput && toggleBtn) {
+        const icon = toggleBtn.querySelector('i');
+        toggleBtn.addEventListener('click', () => {
+            const isHidden = passwordInput.type === 'password';
+            passwordInput.type = isHidden ? 'text' : 'password';
+            icon.classList.toggle('fa-eye');
+            icon.classList.toggle('fa-eye-slash');
+            icon.style.color = isHidden ? 'rgb(29, 158, 61)' : 'black';
+        });
+    }
+
+    // -------------------------
+    // Generate password functionality
+    // -------------------------
+    if (generateBtn) {
+        generateBtn.addEventListener('click', () => {
+            passwordInput.value = generatePassword(12);
+        });
+    }
+
+    function generatePassword(length = 12) {
+        const charset = "ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789@$!%*?&";
+        let pwd = "";
+        for (let i = 0; i < length; i++) {
+            pwd += charset.charAt(Math.floor(Math.random() * charset.length));
+        }
+        return pwd;
+    }
+
+    // -------------------------
+    // Form submission via AJAX with method spoofing
+    // -------------------------
+    if (editForm) {
+        editForm.addEventListener('submit', async (e) => {
+            e.preventDefault();
+            messageBox.textContent = 'Updating...';
+            messageBox.style.color = 'black';
+
+            const submitBtn = editForm.querySelector('#update-patron');
+            submitBtn.disabled = true;
+            submitBtn.innerHTML = '<i class="fas fa-spinner fa-spin"></i> Updating...';
+
+            const formData = new FormData(editForm);
+            const patronId = formData.get('patron_id'); // now this is patron_id
+
+
+            formData.append('_method', 'PUT');
+
+
+            try {
+                const updateUrl = PATRON_UPDATE_URL.replace(/0$/, patronId);
+                const response = await fetch(updateUrl, {
+                    method: 'POST', // Use PUT directly, no spoofing
+                    headers: {
+                        'X-CSRF-TOKEN': CSRF_TOKEN,
+                        'X-Requested-With': 'XMLHttpRequest',
+                        'Accept': 'application/json'
+                    },
+                    body: formData
+                });
+
+                const data = await response.json();
+
+                if (response.ok) {
+                    messageBox.style.color = 'green';
+                    messageBox.textContent = data.message;
+                    setTimeout(() => closeModal(), 800);
+                    if (typeof renderPatronList === 'function') renderPatronList();
+                } else if (response.status === 422) {
+                    messageBox.style.color = 'red';
+                    messageBox.textContent = 'Please fix the highlighted errors.';
+                    document.querySelectorAll('.error').forEach(el => el.style.display = 'none');
+                    for (const [key, messages] of Object.entries(data.errors)) {
+                        const errorDiv = document.getElementById(`edit-${key}-error`);
+                        if (errorDiv) {
+                            errorDiv.textContent = messages[0];
+                            errorDiv.style.display = 'block';
+                        }
+                    }
+                } else {
+                    messageBox.style.color = 'red';
+                    messageBox.textContent = data.message || 'An error occurred';
+                }
+            } catch (err) {
+                console.error(err);
+                messageBox.style.color = 'red';
+                messageBox.textContent = 'Network error. Please try again.';
+            } finally {
+                submitBtn.disabled = false;
+                submitBtn.innerHTML = '<i class="fas fa-save"></i> Update Patron';
+            }
+        });
+    }
+});
+
+// -------------------------
+// Function to open modal and populate fields
+// -------------------------
+function openEditModal(patron) {
+    const modal = document.getElementById('edit-patron-modal');
+    modal.style.display = 'block';
+
+    document.getElementById('edit-db-id').value = patron.patron_id; // send patron_id
+    document.getElementById('edit-patron-id').value = patron.patron_id;
+    document.getElementById('edit-firstname').value = patron.firstname;
+    document.getElementById('edit-surname').value = patron.surname;
+    document.getElementById('edit-email').value = patron.email;
+    document.getElementById('edit-phone').value = patron.phone || '';
+    document.getElementById('edit-category').value = patron.category;
+    document.getElementById('edit-year-level').value = patron.year_level;
+    document.getElementById('edit-course').value = patron.course;
+    document.getElementById('edit-notes').value = patron.notes || '';
+    document.getElementById('edit-password').value = '';
+    document.getElementById('edit-form-message').innerHTML = '';
+}
+
+const qs = (s, el = document) => el.querySelector(s);
 const qsa = (s, el = document) => Array.from(el.querySelectorAll(s));
 const nowISO = () => new Date().toISOString();
 
@@ -784,6 +965,9 @@ const S = {
   CATEGORIES: 'koha_demo_categories'
 };
 
+
+
+// ____________________________________________________________________________________________
 // Load/save helpers
 const load = k => JSON.parse(localStorage.getItem(k) || '[]');
 const save = (k, v) => localStorage.setItem(k, JSON.stringify(v));
@@ -1736,14 +1920,33 @@ function setThemeIcon() {
 }
 
 // Generate a strong random password
-function generatePassword(length = 10) {
-  const charset = "ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789@$!%*?&";
+function generatePassword(length = 12) {
+  const upper = "ABCDEFGHIJKLMNOPQRSTUVWXYZ";
+  const lower = "abcdefghijklmnopqrstuvwxyz";
+  const numbers = "0123456789";
+  const symbols = "@$!%*?&";
+
+  const allChars = upper + lower + numbers + symbols;
+
   let password = "";
-  for (let i = 0; i < length; i++) {
-    password += charset.charAt(Math.floor(Math.random() * charset.length));
+
+  // Add 5–6 random numbers first
+  const numCount = Math.floor(Math.random() * 2) + 5; // 5 or 6 numbers
+  for (let i = 0; i < numCount; i++) {
+    password += numbers.charAt(Math.floor(Math.random() * numbers.length));
   }
+
+  // Fill the rest randomly
+  for (let i = password.length; i < length; i++) {
+    password += allChars.charAt(Math.floor(Math.random() * allChars.length));
+  }
+
+  // Shuffle to randomize positions
+  password = password.split('').sort(() => Math.random() - 0.5).join('');
+
   return password;
 }
+
 
 // Initialize
 function init() {
@@ -1805,6 +2008,8 @@ function init() {
     deleteCategory(id);
   });
 
+
+
   // Password functionality
   const passwordInput = document.getElementById("password");
   const toggleBtn = document.getElementById("toggle-password");
@@ -1855,6 +2060,10 @@ qs('#themeToggle').addEventListener('click', () => {
 
 // Initialize the application
 init();
+
+
+
+
 
   </script>
 </body>

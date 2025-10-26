@@ -91,16 +91,19 @@ Route::get('/reports', function () {
     return view(view: 'L360.Report.reportmodule');
 })->name('reports');
 
-
-
+Route::post('/profile/update', [UserController::class, 'update'])->name('profile.update');
 Route::post('/add-patron', [PatronController::class, 'store'])->name('add.patron');
 
 
+// In web.php
 
-Route::middleware(['auth'])->group(function () {
-    Route::get('/profile/edit', [UserController::class, 'edit'])->name('profile.edit');
-    Route::put('/profile/update', [UserController::class, 'update'])->name('profile.update');
-});
+Route::put('patrons/update/{id}', [PatronController::class, 'update'])->name('patrons.update');
+
+
+
+
+
+
 
 // Upload book image to GridFS and link to book document
 Route::post('/books/upload-image', function (Request $request) {
@@ -182,7 +185,10 @@ Route::get('/', function () {
 */
 
 /*This is for testing purposes only.
-
+Route::middleware(['auth'])->group(function () {
+    Route::get('/profile/edit', [UserController::class, 'edit'])->name('profile.edit');
+    Route::post('/update-patron/{id}', [PatronController::class, 'update'])->name('update.patron');
+});
 //UI test
 Route::get('/', [uiTESTcontroller::class, 'index'])->name('homeTEST');
 
