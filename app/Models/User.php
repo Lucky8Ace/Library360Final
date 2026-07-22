@@ -2,7 +2,6 @@
 
 namespace App\Models;
 use App\Http\Controllers\PatronController;
-
 use MongoDB\Laravel\Auth\User as Authenticatable;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Notifications\Notifiable;
@@ -25,7 +24,15 @@ class User extends Authenticatable
         'notes',
         'password',
         'name',
+        'profile_picture',   // ← ADD THIS
     ];
+
+
+        protected $hidden = [
+        'password',
+        'remember_token',
+    ];
+
 
 
     public function getRouteKeyName()

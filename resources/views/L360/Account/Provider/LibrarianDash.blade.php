@@ -41,12 +41,8 @@
                 <li class="active" data-target="dashboard"><a href="#"><i class="fas fa-tachometer-alt"></i> <span>Dashboard</span></a></li>
                 <li data-target="acquisition"><a href="#"><i class="fas fa-shopping-cart"></i> <span>Acquisition</span></a></li>
                 <li data-target="system"><a href="#"><i class="fas fa-cog"></i> <span>System Management</span></a></li>
-                <li data-target="transaction"><a href="#"><i class="fas fa-exchange-alt"></i> <span>Transaction</span></a></li>
-                <li data-target="news"><a href="#"><i class="fas fa-newspaper"></i> <span>News & Events</span></a></li>
                 <li data-target="mylibrary"><a href="#"><i class="fas fa-book-reader"></i> <span>My Library</span></a></li>
-                <li data-target="messages"><a href="#"><i class="fas fa-comments"></i> <span>Notification</span></a></li>
 
-                <li data-target="guide"><a href="#"><i class="fas fa-info-circle"></i> <span>Guide</span></a></li>
             </ul>
         </nav>
     </aside>
@@ -60,33 +56,88 @@
                    <i class="fas fa-chart-bar"></i> Show Graphs
                </button>
            </div>
-           <div class="user-info" id="user-info">
-               <img src="https://ui-avatars.com/api/?name=Maria+Santos&background=008C45&color=fff" alt="Maria Santos">
-               <div class="user-details">
-                   <h4>Maria Santos</h4>
-                   <p>Senior Librarian</p>
-               </div>
+           <!-- User Info Section -->
+        <!-- User Info Section - Fixed Version -->
+<div class="user-info" id="user-info">
+    @auth
+        <img src="https://ui-avatars.com/api/?name={{ urlencode(Auth::user()->firstname . ' ' . Auth::user()->surname) }}&background=008C45&color=fff"
+             alt="{{ Auth::user()->firstname }} {{ Auth::user()->surname }}"
+             onerror="this.src='https://ui-avatars.com/api/?name=User&background=008C45&color=fff'">
+        <div class="user-details">
+            <h4>{{ Auth::user()->firstname }} {{ Auth::user()->surname }}</h4>
+            <p>
+                @php
+                    $roleMap = [
+                        'student' => 'Student',
+                        'faculty' => 'Faculty Member',
+                        'staff' => 'Library Staff',
+                        'head_librarian' => 'Senior Librarian',
+                        'librarian' => 'Librarian',
+                        'admin' => 'System Administrator'
+                    ];
+                    echo $roleMap[Auth::user()->category] ?? 'User';
+                @endphp
+            </p>
+        </div>
+    @else
+        <img src="https://ui-avatars.com/api/?name=Guest&background=008C45&color=fff" alt="Guest">
+        <div class="user-details">
+            <h4>Guest User</h4>
+            <p>Please log in</p>
+        </div>
+    @endauth
 
-               <!-- User dropdown menu -->
-               <div class="user-dropdown" id="user-dropdown">
-                   <ul>
-                       <li>
-                           <a href="#">
-                               <i class="fas fa-user-edit"></i>
-                               Edit Profile
-                           </a>
-                       </li>
-                       <li>
-                           <a href="#">
-                               <i class="fas fa-sign-out-alt"></i>
-                               Sign Out
-                           </a>
-                       </li>
-                   </ul>
-               </div>
-           </div>
-       </div>
+    <!-- User dropdown menu -->
+    <div class="user-dropdown" id="user-dropdown">
+    <div class="dropdown-header">
+        <div class="user-profile-summary">
+            <div class="user-avatar-medium">
 
+            </div>
+            <div class="user-info-content">
+
+                <div class="user-meta">
+                        @php
+                            $roleMap = [
+                                'student' => 'Student',
+                                'faculty' => 'Faculty Member',
+                                'staff' => 'Library Staff',
+                                'head_librarian' => 'Senior Librarian',
+                                'librarian' => 'Librarian',
+                                'admin' => 'System Administrator'
+                            ];
+                        @endphp
+                    </span>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="dropdown-divider"></div>
+
+    <div class="dropdown-menu">
+        <a href="#" class="dropdown-item" onclick="showComingSoon('Edit Profile')">
+            <div class="dropdown-icon">
+                <i class="fas fa-user-edit"></i>
+            </div>
+            <div class="dropdown-text">
+                <span class="dropdown-title">Edit Profile</span>
+
+            </div>
+        </a>
+
+       <a href="/login" class="dropdown-item">
+            <div class="dropdown-icon">
+                <i clas s="fas fa-sign-out-alt"></i>
+            </div>
+            <div class="dropdown-text">
+                <span class="dropdown-title">Sign Out</span>
+            </div>
+        </a>
+    </div>
+</div>
+</div>
+</div>
        <!-- Dashboard Content -->
        <div id="dashboard" class="content-section active">
            <h3 class="section-title">
@@ -94,50 +145,44 @@
            </h3>
            <div class="cards-container">
                <div class="card">
-                   <div class="card-header">
-                       <h3 class="card-title">Reserved Resources</h3>
-                       <div class="card-icon">
-                           <i class="fas fa-bookmark"></i>
-                       </div>
-                   </div>
-                   <div class="card-value">42</div>
-                   <div class="card-trend">+12% from yesterday</div>
-                   <div class="card-footer">
+                    <div class="card-header">
+                        <h3 class="card-title">Reserved Resources</h3>
+                        <div class="card-icon">
+                            <i class="fas fa-bookmark"></i>
+                        </div>
+                    </div>
+                    <div class="card-value" id="reservedCount">0</div>
+                    <div class="card-trend" id="reservedTrend">Loading...</div>
+                    <div class="card-footer"></div>
+                </div>
 
-                   </div>
-               </div>
+               <div class="card">
+                    <div class="card-header">
+                        <h3 class="card-title">Borrowed Resources</h3>
+                        <div class="card-icon">
+                            <i class="fas fa-book"></i>
+                        </div>
+                    </div>
+                    <div class="card-value" id="borrowedCount">0</div>
+                    <div class="card-trend" id="borrowedTrend">Loading...</div>
+                    <div class="card-footer"></div>
+                </div>
+
+               <div class="card">
+                    <div class="card-header">
+                        <h3 class="card-title">Returned Resources</h3>
+                        <div class="card-icon">
+                            <i class="fas fa-undo-alt"></i>
+                        </div>
+                    </div>
+                    <div class="card-value" id="returnedCount">0</div>
+                    <div class="card-trend" id="returnedTrend">Loading...</div>
+                    <div class="card-footer"></div>
+                </div>
 
                <div class="card">
                    <div class="card-header">
-                       <h3 class="card-title">Borrowed Resources</h3>
-                       <div class="card-icon">
-                           <i class="fas fa-book"></i>
-                       </div>
-                   </div>
-                   <div class="card-value">128</div>
-                   <div class="card-trend">+8% from yesterday</div>
-                   <div class="card-footer">
-
-                   </div>
-               </div>
-
-               <div class="card">
-                   <div class="card-header">
-                       <h3 class="card-title">Returned Resources</h3>
-                       <div class="card-icon">
-                           <i class="fas fa-undo-alt"></i>
-                       </div>
-                   </div>
-                   <div class="card-value">96</div>
-                   <div class="card-trend negative">-5% from yesterday</div>
-                   <div class="card-footer">
-
-                   </div>
-               </div>
-
-               <div class="card">
-                   <div class="card-header">
-                       <h3 class="card-title">Violations</h3>
+                       <h3 class="card-title">Late Returns</h3>
                        <div class="card-icon">
                            <i class="fas fa-exclamation-triangle"></i>
                        </div>
@@ -153,63 +198,49 @@
            <h3 class="section-title">
                <i class="fas fa-database"></i>All Data
            </h3>
-           <div class="cards-container">
-               <div class="card">
-                   <div class="card-header">
-                       <h3 class="card-title">Reserved Resources</h3>
-                       <div class="card-icon">
-                           <i class="fas fa-bookmark"></i>
-                       </div>
-                   </div>
-                   <div class="card-value">1,254</div>
-                   <div class="card-trend">+15% from last month</div>
-                   <div class="card-footer">
+<div class="cards-container">
+    <div class="card">
+        <div class="card-header">
+            <h3 class="card-title">Reserved Resources (All-Time)</h3>
+            <div class="card-icon"><i class="fas fa-bookmark"></i></div>
+        </div>
+        <div class="card-value" id="reservedCountAllTime">0</div>
+        <div class="card-trend" id="reservedTrendAllTime">Loading...</div>
+        <div class="card-footer"></div>
+    </div>
 
-                   </div>
-               </div>
+    <div class="card">
+        <div class="card-header">
+            <h3 class="card-title">Borrowed Resources (All-Time)</h3>
+            <div class="card-icon"><i class="fas fa-book"></i></div>
+        </div>
+        <div class="card-value" id="borrowedCountAllTime">0</div>
+        <div class="card-trend" id="borrowedTrendAllTime">Loading...</div>
+        <div class="card-footer"></div>
+    </div>
 
-               <div class="card">
-                   <div class="card-header">
-                       <h3 class="card-title">Borrowed Resources</h3>
-                       <div class="card-icon">
-                           <i class="fas fa-book"></i>
-                       </div>
-                   </div>
-                   <div class="card-value">3,842</div>
-                   <div class="card-trend">+22% from last month</div>
-                   <div class="card-footer">
+    <div class="card">
+        <div class="card-header">
+            <h3 class="card-title">Returned Resources (All-Time)</h3>
+            <div class="card-icon"><i class="fas fa-undo-alt"></i></div>
+        </div>
+        <div class="card-value" id="returnedCountAllTime">0</div>
+        <div class="card-trend" id="returnedTrendAllTime">Loading...</div>
+        <div class="card-footer"></div>
+    </div>
 
-                   </div>
-               </div>
+    <div class="card">
+        <div class="card-header">
+            <h3 class="card-title">Late Returns (All-Time)</h3>
+            <div class="card-icon"><i class="fas fa-exclamation-triangle"></i></div>
+        </div>
+        <div class="card-value" id="violationsCountAllTime">0</div>
+        <div class="card-trend negative" id="violationsTrendAllTime">-</div>
+        <div class="card-footer"></div>
+    </div>
+</div>
 
-               <div class="card">
-                   <div class="card-header">
-                       <h3 class="card-title">Returned Resources</h3>
-                       <div class="card-icon">
-                           <i class="fas fa-undo-alt"></i>
-                       </div>
-                   </div>
-                   <div class="card-value">3,521</div>
-                   <div class="card-trend">+18% from last month</div>
-                   <div class="card-footer">
 
-                   </div>
-               </div>
-
-               <div class="card">
-                   <div class="card-header">
-                       <h3 class="card-title">Violations</h3>
-                       <div class="card-icon">
-                           <i class="fas fa-exclamation-triangle"></i>
-                       </div>
-                   </div>
-                   <div class="card-value">84</div>
-                   <div class="card-trend negative">-5% from last month</div>
-                   <div class="card-footer">
-
-                   </div>
-               </div>
-           </div>
 
            <!-- Graphs Section -->
            <div class="graphs-container" id="graphs-container" style="display: none;">
@@ -321,94 +352,10 @@
                                    </tr>
                                </thead>
                                <tbody>
-                                   <tr class="grade-section">
-                                       <td colspan="14" style="text-align: left; font-weight: 600;">Grade School</td>
-                                   </tr>
-                                   <tr>
-                                       <td>Grade 1</td>
-                                       <td>45</td><td>38</td><td>42</td><td>35</td><td>28</td><td>15</td><td>12</td><td>22</td><td>48</td><td>52</td><td>46</td><td>40</td>
-                                       <td class="total-row">423</td>
-                                   </tr>
-                                   <tr>
-                                       <td>Grade 2</td>
-                                       <td>52</td><td>48</td><td>51</td><td>44</td><td>32</td><td>18</td><td>15</td><td>26</td><td>55</td><td>58</td><td>52</td><td>47</td>
-                                       <td class="total-row">498</td>
-                                   </tr>
-                                   <tr>
-                                       <td>Grade 3</td>
-                                       <td>61</td><td>55</td><td>59</td><td>51</td><td>38</td><td>22</td><td>18</td><td>32</td><td>64</td><td>68</td><td>61</td><td>55</td>
-                                       <td class="total-row">584</td>
-                                   </tr>
-                                   <tr>
-                                       <td>Grade 4</td>
-                                       <td>68</td><td>62</td><td>66</td><td>58</td><td>42</td><td>25</td><td>21</td><td>38</td><td>72</td><td>76</td><td>68</td><td>62</td>
-                                       <td class="total-row">658</td>
-                                   </tr>
-                                   <tr>
-                                       <td>Grade 5</td>
-                                       <td>75</td><td>68</td><td>72</td><td>64</td><td>48</td><td>28</td><td>24</td><td>42</td><td>80</td><td>84</td><td>76</td><td>70</td>
-                                       <td class="total-row">731</td>
-                                   </tr>
-                                   <tr>
-                                       <td>Grade 6</td>
-                                       <td>82</td><td>75</td><td>79</td><td>70</td><td>52</td><td>32</td><td>27</td><td>48</td><td>88</td><td>92</td><td>84</td><td>78</td>
-                                       <td class="total-row">807</td>
-                                   </tr>
 
-                                   <tr class="grade-section">
-                                       <td colspan="14" style="text-align: left; font-weight: 600;">High School</td>
-                                   </tr>
-                                   <tr>
-                                       <td>Grade 7</td>
-                                       <td>125</td><td>115</td><td>128</td><td>105</td><td>75</td><td>45</td><td>38</td><td>68</td><td>135</td><td>142</td><td>130</td><td>120</td>
-                                       <td class="total-row">1226</td>
-                                   </tr>
-                                   <tr>
-                                       <td>Grade 8</td>
-                                       <td>135</td><td>125</td><td>138</td><td>115</td><td>85</td><td>52</td><td>45</td><td>75</td><td>145</td><td>152</td><td>140</td><td>130</td>
-                                       <td class="total-row">1337</td>
-                                   </tr>
-                                   <tr>
-                                       <td>Grade 9</td>
-                                       <td>145</td><td>135</td><td>148</td><td>125</td><td>92</td><td>58</td><td>52</td><td>82</td><td>155</td><td>162</td><td>150</td><td>140</td>
-                                       <td class="total-row">1444</td>
-                                   </tr>
-                                   <tr>
-                                       <td>Grade 10</td>
-                                       <td>155</td><td>145</td><td>158</td><td>135</td><td>98</td><td>62</td><td>58</td><td>88</td><td>165</td><td>172</td><td>160</td><td>150</td>
-                                       <td class="total-row">1546</td>
-                                   </tr>
-                                   <tr>
-                                       <td>Grade 11</td>
-                                       <td>165</td><td>155</td><td>168</td><td>145</td><td>105</td><td>68</td><td>62</td><td>95</td><td>175</td><td>182</td><td>170</td><td>160</td>
-                                       <td class="total-row">1650</td>
-                                   </tr>
-                                   <tr>
-                                       <td>Grade 12</td>
-                                       <td>175</td><td>165</td><td>178</td><td>155</td><td>112</td><td>72</td><td>68</td><td>102</td><td>185</td><td>192</td><td>180</td><td>170</td>
-                                       <td class="total-row">1754</td>
-                                   </tr>
-
-                                   <!-- Monthly Totals Row -->
-                                   <tr class="month-total">
-                                       <td>Grade School Total</td>
-                                       <td>383</td><td>346</td><td>370</td><td>322</td><td>240</td><td>140</td><td>117</td><td>208</td><td>407</td><td>430</td><td>387</td><td>352</td>
-                                       <td class="total-row">3701</td>
-                                   </tr>
-                                   <tr class="month-total">
-                                       <td>High School Total</td>
-                                       <td>900</td><td>840</td><td>918</td><td>780</td><td>567</td><td>357</td><td>323</td><td>510</td><td>960</td><td>1002</td><td>930</td><td>870</td>
-                                       <td class="total-row">8957</td>
-                                   </tr>
-                                   <tr class="total-row">
-                                       <td>Overall Total</td>
-                                       <td>1283</td><td>1186</td><td>1288</td><td>1102</td><td>807</td><td>497</td><td>440</td><td>718</td><td>1367</td><td>1432</td><td>1317</td><td>1222</td>
-                                       <td class="total-row">12658</td>
-                                   </tr>
                                </tbody>
                            </table>
                        </div>
-
                        <div class="card-footer">
                            <div class="card-trend">Data updated: October 2023</div>
                            <a href="#" class="more-info">Print Report <i class="fas fa-print"></i></a>
@@ -417,6 +364,8 @@
 
                    <br>
                    <br>
+
+                   <!--College-->
                    <div class="card">
                        <div class="card-header">
                            <h3 class="card-title">College Utilization</h3>
@@ -440,48 +389,7 @@
                                    </tr>
                                </thead>
                                <tbody>
-                                   <tr>
-                                       <td>BS Information Technology</td>
-                                       <td>245</td><td>235</td><td>248</td><td>215</td><td>165</td><td>125</td><td>115</td><td>185</td><td>255</td><td>265</td><td>245</td><td>235</td>
-                                       <td class="total-row">2533</td>
-                                   </tr>
-                                   <tr>
-                                       <td>BS Computer Science</td>
-                                       <td>225</td><td>215</td><td>228</td><td>195</td><td>155</td><td>115</td><td>105</td><td>175</td><td>235</td><td>245</td><td>225</td><td>215</td>
-                                       <td class="total-row">2333</td>
-                                   </tr>
-                                   <tr>
-                                       <td>BS Business Administration</td>
-                                       <td>205</td><td>195</td><td>208</td><td>185</td><td>145</td><td>105</td><td>95</td><td>165</td><td>215</td><td>225</td><td>205</td><td>195</td>
-                                       <td class="total-row">2138</td>
-                                   </tr>
-                                   <tr>
-                                       <td>BS Education</td>
-                                       <td>185</td><td>175</td><td>188</td><td>165</td><td>125</td><td>85</td><td>75</td><td>145</td><td>195</td><td>205</td><td>185</td><td>175</td>
-                                       <td class="total-row">1898</td>
-                                   </tr>
-                                   <tr>
-                                       <td>BS Nursing</td>
-                                       <td>195</td><td>185</td><td>198</td><td>175</td><td>135</td><td>95</td><td>85</td><td>155</td><td>205</td><td>215</td><td>195</td><td>185</td>
-                                       <td class="total-row">2023</td>
-                                   </tr>
-                                   <tr>
-                                       <td>BS Engineering</td>
-                                       <td>175</td><td>165</td><td>178</td><td>155</td><td>115</td><td>75</td><td>65</td><td>135</td><td>185</td><td>195</td><td>175</td><td>165</td>
-                                       <td class="total-row">1783</td>
-                                   </tr>
-                                   <tr>
-                                       <td>BS Architecture</td>
-                                       <td>155</td><td>145</td><td>158</td><td>135</td><td>105</td><td>65</td><td>55</td><td>125</td><td>165</td><td>175</td><td>155</td><td>145</td>
-                                       <td class="total-row">1583</td>
-                                   </tr>
 
-                                   <!-- Monthly Totals Row -->
-                                   <tr class="month-total">
-                                       <td>Monthly Total</td>
-                                       <td>1385</td><td>1315</td><td>1406</td><td>1225</td><td>945</td><td>665</td><td>595</td><td>1085</td><td>1455</td><td>1525</td><td>1385</td><td>1315</td>
-                                       <td class="total-row">14286</td>
-                                   </tr>
                                </tbody>
                            </table>
                        </div>
@@ -906,20 +814,17 @@
                     </div>
                  </a>
 
-                <div class="circular-card">
-                    <div class="circle">
-                        <i class="fas fa-money-bill-wave"></i>
-                    </div>
-                    <h3>Fine Management</h3>
-                    <p>Set up fine calculations and payment methods</p>
-                </div>
 
                 <div class="circular-card">
-                    <div class="circle">
-                        <i class="fas fa-book"></i>
-                    </div>
-                    <h3>Catalog Management</h3>
-                    <p>Manage bibliographic records and item types</p>
+                    <a href="{{ route('catalog') }}" class="card-link" style="text-decoration: none; color: inherit;">
+                        <div class="circular-card">
+                            <div class="circle">
+                                <i class="fas fa-book"></i>
+                            </div>
+                            <h3>Catalog Management</h3>
+                            <p>Manage book records, MARC, and catalog data</p>
+                        </div>
+                    </a>
                 </div>
             </div>
 
@@ -931,25 +836,18 @@
                     <div class="circle">
                         <i class="fas fa-database"></i>
                     </div>
-                    <h3>System Backup</h3>
-                    <p>Schedule and perform database backups</p>
+                    <h3>Table of all Catalogs</h3>
+                    <p>All Books catalog within the system </p>
                 </div>
 
                 <div class="circular-card">
                     <div class="circle">
                         <i class="fas fa-sliders-h"></i>
                     </div>
-                    <h3>System Preferences</h3>
-                    <p>Configure global system settings and parameters</p>
+                    <h3>All Users</h3>
+                    <p>Table of all existing patrons</p>
                 </div>
 
-                <div class="circular-card">
-                    <div class="circle">
-                        <i class="fas fa-search"></i>
-                    </div>
-                    <h3>OPAC Configuration</h3>
-                    <p>Customize the public catalog interface</p>
-                </div>
 
                 <a href="{{ route('reports') }}" class="card-link" style="text-decoration: none; color: inherit;">
                     <div class="circular-card">
@@ -962,42 +860,6 @@
                 </a>
             </div>
 
-            <h3 class="section-title">
-                <i class="fas fa-tools"></i>Advanced Settings
-            </h3>
-            <div class="circular-cards-container">
-                <div class="circular-card">
-                    <div class="circle">
-                        <i class="fas fa-server"></i>
-                    </div>
-                    <h3>Z39.50 Setup</h3>
-                    <p>Configure federated searching settings</p>
-                </div>
-
-                <div class="circular-card">
-                    <div class="circle">
-                        <i class="fas fa-code"></i>
-                    </div>
-                    <h3>API & Integration</h3>
-                    <p>Manage API access and third-party integrations</p>
-                </div>
-
-                <div class="circular-card">
-                    <div class="circle">
-                        <i class="fas fa-clipboard-list"></i>
-                    </div>
-                    <h3>Logs & Auditing</h3>
-                    <p>View system logs and track user activities</p>
-                </div>
-
-                <div class="circular-card">
-                    <div class="circle">
-                        <i class="fas fa-wrench"></i>
-                    </div>
-                    <h3>Tools & Utilities</h3>
-                    <p>Access system maintenance tools</p>
-                </div>
-            </div>
         </div>
     <!-- Transaction Content -->
           <div id="transaction" class="content-section">
@@ -1117,93 +979,6 @@
               </table>
           </div>
 
-          <!-- News & Events Content -->
-          <div id="news" class="content-section">
-              <h3 class="section-title">
-                  <i class="fas fa-newspaper"></i>News & Events
-              </h3>
-
-              <div class="cards-container">
-                  <div class="card">
-                      <div class="card-header">
-                          <h3 class="card-title">Upcoming Events</h3>
-                          <div class="card-icon">
-                              <i class="fas fa-calendar-alt"></i>
-                          </div>
-                      </div>
-                      <div class="card-value">5</div>
-                      <div class="card-trend">This month</div>
-                      <div class="card-footer">
-                          <a href="#" class="more-info">View All <i class="fas fa-arrow-right"></i></a>
-                      </div>
-                  </div>
-
-                  <div class="card">
-                      <div class="card-header">
-                          <h3 class="card-title">News Articles</h3>
-                          <div class="card-icon">
-                              <i class="fas fa-newspaper"></i>
-                          </div>
-                      </div>
-                      <div class="card-value">12</div>
-                      <div class="card-trend">Published this month</div>
-                      <div class="card-footer">
-                          <a href="#" class="more-info">View All <i class="fas fa-arrow-right"></i></a>
-                      </div>
-                  </div>
-              </div>
-
-              <h3 class="section-title">
-                  <i class="fas fa-calendar-check"></i>Upcoming Events
-              </h3>
-
-              <div class="cards-container">
-                  <div class="card">
-                      <div class="card-header">
-                          <h3 class="card-title">Library Orientation</h3>
-                          <div class="card-icon">
-                              <i class="fas fa-users"></i>
-                          </div>
-                      </div>
-                      <p><strong>Date:</strong> October 15, 2023</p>
-                      <p><strong>Time:</strong> 10:00 AM - 12:00 PM</p>
-                      <p><strong>Location:</strong> Main Library Hall</p>
-                      <div class="card-footer">
-                          <a href="#" class="more-info">Details <i class="fas fa-arrow-right"></i></a>
-                      </div>
-                  </div>
-
-                  <div class="card">
-                      <div class="card-header">
-                          <h3 class="card-title">Author Talk: Local Writers</h3>
-                          <div class="card-icon">
-                              <i class="fas fa-microphone"></i>
-                          </div>
-                      </div>
-                      <p><strong>Date:</strong> October 22, 2023</p>
-                      <p><strong>Time:</strong> 2:00 PM - 4:00 PM</p>
-                      <p><strong>Location:</strong> Conference Room A</p>
-                      <div class="card-footer">
-                          <a href="#" class="more-info">Details <i class="fas fa-arrow-right"></i></a>
-                      </div>
-                  </div>
-
-                  <div class="card">
-                      <div class="card-header">
-                          <h3 class="card-title">Research Workshop</h3>
-                          <div class="card-icon">
-                              <i class="fas fa-graduation-cap"></i>
-                          </div>
-                      </div>
-                      <p><strong>Date:</strong> October 28, 2023</p>
-                      <p><strong>Time:</strong> 9:00 AM - 11:00 AM</p>
-                      <p><strong>Location:</strong> Computer Lab 3</p>
-                      <div class="card-footer">
-                          <a href="#" class="more-info">Details <i class="fas fa-arrow-right"></i></a>
-                      </div>
-                  </div>
-              </div>
-          </div>
 
 
 
@@ -1214,53 +989,48 @@
               </h3>
 
               <div class="cards-container">
-                  <div class="card">
-                      <div class="card-header">
-                          <h3 class="card-title">Checked Out</h3>
-                          <div class="card-icon">
-                              <i class="fas fa-book"></i>
-                          </div>
-                      </div>
-                      <div class="card-value">3</div>
-                      <div class="card-trend">Items currently borrowed</div>
-                      <div class="card-footer">
+                    <div class="card">
+                        <div class="card-header">
+                            <h3 class="card-title">Total of Catalog Books</h3>
+                            <div class="card-icon">
+                                <i class="fas fa-book"></i>
+                            </div>
+                        </div>
+                        <div class="catalog-count-value" style="font-size: 2rem; font-weight: bold;">0</div>
+                        <div class="card-trend">Books within the system</div>
+                        <div class="card-footer"></div>
+                    </div>
 
-                      </div>
-                  </div>
 
-                  <div class="card">
-                      <div class="card-header">
-                          <h3 class="card-title">On Hold</h3>
-                          <div class="card-icon">
-                              <i class="fas fa-bookmark"></i>
-                          </div>
-                      </div>
-                      <div class="card-value">2</div>
-                      <div class="card-trend">Items reserved</div>
-                      <div class="card-footer">
-
-                      </div>
-                  </div>
+                  <div class="card borrowed-reserved-card">
+                        <div class="card-header">
+                            <h3 class="card-title">Borrowed and Reserved</h3>
+                            <div class="card-icon">
+                                <i class="fas fa-bookmark"></i>
+                            </div>
+                        </div>
+                        <div class="card-value">0</div>
+                        <div class="card-trend">Items to be taken out</div>
+                        <div class="card-footer"></div>
+                    </div>
 
                   <div class="card">
                       <div class="card-header">
-                          <h3 class="card-title">Fines</h3>
+                          <h3 class="card-title">Total Fines</h3>
                           <div class="card-icon">
                               <i class="fas fa-money-bill-wave"></i>
                           </div>
                       </div>
                       <div class="card-value">₱0.00</div>
-                      <div class="card-trend">No outstanding fines</div>
+                      <div class="card-trend">Amount of total due</div>
                       <div class="card-footer">
 
                       </div>
                   </div>
-
-
               </div>
 
               <h3 class="section-title">
-                  <i class="fas fa-clock"></i>Currently Checked Out
+                  <i class="fas fa-clock"></i>Audit Logs
               </h3>
 
               <table class="data-table">
@@ -1478,111 +1248,7 @@
         </div>
     </div>
 
-    <!-- Guide Content -->
-    <div id="guide" class="content-section">
-        <h3 class="section-title">
-            <i class="fas fa-info-circle"></i>Library Guide
-        </h3>
 
-        <div class="cards-container">
-            <div class="card">
-                <div class="card-header">
-                    <h3 class="card-title">Getting Started</h3>
-                    <div class="card-icon">
-                        <i class="fas fa-play-circle"></i>
-                    </div>
-                </div>
-                <p>Learn how to use the library system, find resources, and manage your account.</p>
-                <div class="card-footer">
-                    <a href="#" class="more-info">View Guide <i class="fas fa-arrow-right"></i></a>
-                </div>
-            </div>
-
-            <div class="card">
-                <div class="card-header">
-                    <h3 class="card-title">Research Help</h3>
-                    <div class="card-icon">
-                        <i class="fas fa-search"></i>
-                    </div>
-                </div>
-                <p>Tips and tutorials for effective research using library resources.</p>
-                <div class="card-footer">
-                    <a href="#" class="more-info">View Guide <i class="fas fa-arrow-right"></i></a>
-                </div>
-            </div>
-
-            <div class="card">
-                <div class="card-header">
-                    <h3 class="card-title">Citation Guide</h3>
-                    <div class="card-icon">
-                        <i class="fas fa-quote-right"></i>
-                    </div>
-                </div>
-                <p>Learn how to properly cite sources in APA, MLA, Chicago, and other formats.</p>
-                <div class="card-footer">
-                    <a href="#" class="more-info">View Guide <i class="fas fa-arrow-right"></i></a>
-                </div>
-            </div>
-
-            <div class="card">
-                <div class="card-header">
-                    <h3 class="card-title">FAQs</h3>
-                    <div class="card-icon">
-                        <i class="fas fa-question-circle"></i>
-                    </div>
-                </div>
-                <p>Frequently asked questions about library services and resources.</p>
-                <div class="card-footer">
-                    <a href="#" class="more-info">View FAQs <i class="fas fa-arrow-right"></i></a>
-                </div>
-            </div>
-        </div>
-
-        <h3 class="section-title">
-            <i class="fas fa-video"></i>Video Tutorials
-        </h3>
-
-        <div class="cards-container">
-            <div class="card">
-                <div class="card-header">
-                    <h3 class="card-title">Basic Search</h3>
-                    <div class="card-icon">
-                        <i class="fas fa-play"></i>
-                    </div>
-                </div>
-                <p>Learn how to perform basic searches in the library catalog.</p>
-                <div class="card-footer">
-                    <a href="#" class="more-info">Watch Tutorial <i class="fas fa-arrow-right"></i></a>
-                </div>
-            </div>
-
-            <div class="card">
-                <div class="card-header">
-                    <h3 class="card-title">Advanced Search</h3>
-                    <div class="card-icon">
-                        <i class="fas fa-play"></i>
-                    </div>
-                </div>
-                <p>Learn how to use advanced search options to find specific resources.</p>
-                <div class="card-footer">
-                    <a href="#" class="more-info">Watch Tutorial <i class="fas fa-arrow-right"></i></a>
-                </div>
-            </div>
-
-            <div class="card">
-                <div class="card-header">
-                    <h3 class="card-title">Managing Account</h3>
-                    <div class="card-icon">
-                        <i class="fas fa-play"></i>
-                    </div>
-                </div>
-                <p>Learn how to manage your library account, renew items, and place holds.</p>
-                <div class="card-footer">
-                    <a href="#" class="more-info">Watch Tutorial <i class="fas fa-arrow-right"></i></a>
-                </div>
-            </div>
-        </div>
-    </div>
 </main>
 
     <script>
@@ -2162,11 +1828,523 @@
             toggleGraphsBtn.innerHTML = '<i class="fas fa-chart-bar"></i> Show Graphs';
         }
     });
-
-
-
     // Initialize view toggle visibility
     viewToggle.style.display = 'block'; // Show for dashboard (default active)
-    </script>
+
+    //USERSESSION
+    let currentUser = null;
+
+// Function to get current user from MongoDB
+async function getCurrentUser() {
+    try {
+        const response = await fetch('/api/auth/current-user', {
+            method: 'GET',
+            headers: {
+                'Content-Type': 'application/json',
+                'Accept': 'application/json',
+                'X-CSRF-TOKEN': document.querySelector('meta[name="csrf-token"]').getAttribute('content')
+            },
+            credentials: 'include'
+        });
+
+        if (!response.ok) {
+            throw new Error(`HTTP error! status: ${response.status}`);
+        }
+
+        const data = await response.json();
+
+        if (data.success && data.user) {
+            currentUser = data.user;
+            updateUserDisplay();
+        } else {
+            throw new Error(data.message || 'No user data received');
+        }
+
+    } catch (error) {
+        console.error('Error fetching user data:', error);
+        showErrorState();
+    }
+}
+
+// Update user display in the header
+function updateUserDisplay() {
+    if (!currentUser) return;
+
+    const fullName = currentUser.name || `${currentUser.firstname} ${currentUser.surname}`;
+    const roleTitle = currentUser.role_title;
+    const avatarUrl = `https://ui-avatars.com/api/?name=${encodeURIComponent(fullName)}&background=008C45&color=fff`;
+
+    // Update header
+    const userAvatar = document.getElementById('user-avatar');
+    const userName = document.getElementById('user-name');
+    const userRole = document.getElementById('user-role');
+
+    if (userAvatar) userAvatar.src = avatarUrl;
+    if (userAvatar) userAvatar.alt = fullName;
+    if (userName) userName.textContent = fullName;
+    if (userRole) userRole.textContent = roleTitle;
+}
+
+// Show error state
+function showErrorState() {
+    const userName = document.getElementById('user-name');
+    const userRole = document.getElementById('user-role');
+    const userAvatar = document.getElementById('user-avatar');
+
+    if (userName) userName.textContent = 'Error loading user';
+    if (userRole) userRole.textContent = 'Please refresh';
+    if (userAvatar) userAvatar.src = 'https://ui-avatars.com/api/?name=Error&background=ff0000&color=fff';
+}
+
+// Edit Profile functionality
+document.addEventListener('DOMContentLoaded', function() {
+    const editProfileBtn = document.getElementById('edit-profile-btn');
+    const signOutBtn = document.getElementById('sign-out-btn');
+    const userInfo = document.getElementById('user-info');
+    const userDropdown = document.getElementById('user-dropdown');
+
+    // Initialize user info
+    getCurrentUser();
+
+    // Edit Profile button
+    if (editProfileBtn) {
+        editProfileBtn.addEventListener('click', function(e) {
+            e.preventDefault();
+            // Open edit profile modal or redirect to profile page
+            window.location.href = '/profile/edit';
+        });
+    }
+
+    // Sign Out functionality
+    if (signOutBtn) {
+        signOutBtn.addEventListener('click', async function(e) {
+            e.preventDefault();
+
+            if (confirm('Are you sure you want to sign out?')) {
+                try {
+                    const response = await fetch('/auth/logout', {
+                        method: 'POST',
+                        headers: {
+                            'Content-Type': 'application/json',
+                            'Accept': 'application/json',
+                            'X-CSRF-TOKEN': document.querySelector('meta[name="csrf-token"]').getAttribute('content')
+                        },
+                        credentials: 'include'
+                    });
+
+                    if (response.ok) {
+                        window.location.href = '/login';
+                    } else {
+                        // If API fails, try traditional form logout
+                        const form = document.createElement('form');
+                        form.method = 'POST';
+                        form.action = '/logout';
+
+                        const csrfToken = document.createElement('input');
+                        csrfToken.type = 'hidden';
+                        csrfToken.name = '_token';
+                        csrfToken.value = document.querySelector('meta[name="csrf-token"]').getAttribute('content');
+
+                        form.appendChild(csrfToken);
+                        document.body.appendChild(form);
+                        form.submit();
+                    }
+
+                } catch (error) {
+                    console.error('Error during sign out:', error);
+                    // Fallback to traditional logout
+                    const form = document.createElement('form');
+                    form.method = 'POST';
+                    form.action = '/logout';
+
+                    const csrfToken = document.createElement('input');
+                    csrfToken.type = 'hidden';
+                    csrfToken.name = '_token';
+                    csrfToken.value = document.querySelector('meta[name="csrf-token"]').getAttribute('content');
+
+                    form.appendChild(csrfToken);
+                    document.body.appendChild(form);
+                    form.submit();
+                }
+            }
+        });
+    }
+
+    // User dropdown functionality
+    if (userInfo && userDropdown) {
+        userInfo.addEventListener('click', function(e) {
+            e.stopPropagation();
+            userDropdown.classList.toggle('active');
+        });
+
+        // Close dropdown when clicking elsewhere
+        document.addEventListener('click', function(e) {
+            if (userDropdown.classList.contains('active') && !e.target.closest('#user-info')) {
+                userDropdown.classList.remove('active');
+            }
+        });
+    }
+});
+
+// Optional: Auto-refresh user data every 5 minutes
+setInterval(getCurrentUser, 300000);
+
+
+document.addEventListener('DOMContentLoaded', function() {
+    const userInfo = document.getElementById('user-info');
+    const userDropdown = document.getElementById('user-dropdown');
+
+    if (userInfo && userDropdown) {
+        // Toggle dropdown on user info click
+        userInfo.addEventListener('click', function(e) {
+            e.stopPropagation();
+            userDropdown.classList.toggle('active');
+        });
+
+        // Close dropdown when clicking outside
+        document.addEventListener('click', function(e) {
+            if (!userInfo.contains(e.target)) {
+                userDropdown.classList.remove('active');
+            }
+        });
+
+        // Close dropdown when pressing Escape key
+        document.addEventListener('keydown', function(e) {
+            if (e.key === 'Escape') {
+                userDropdown.classList.remove('active');
+            }
+        });
+    }
+});
+
+
+//RESERVE
+function loadReservedStats() {
+    console.log('🔍 Fetching reserved stats...');
+
+    fetch('/super-admin/reserved-stats')
+        .then(response => {
+            console.log('📡 Response:', response.status, response.statusText);
+            if (!response.ok) throw new Error(`HTTP ${response.status} - ${response.statusText}`);
+            return response.json();
+        })
+        .then(data => {
+            console.log('✅ Data received:', data);
+
+            const reservedCountEl = document.getElementById('reservedCount');
+            const reservedTrendEl = document.getElementById('reservedTrend');
+
+            if (data.status === 'success') {
+                reservedCountEl.textContent = data.reservedCount ?? 0;
+                reservedTrendEl.textContent = data.trend ?? 'No data';
+
+                reservedTrendEl.classList.remove('negative', 'positive');
+                if (data.trendPercentage < 0) {
+                    reservedTrendEl.classList.add('negative');
+                } else {
+                    reservedTrendEl.classList.add('positive');
+                }
+            } else {
+                reservedCountEl.textContent = '0';
+                reservedTrendEl.textContent = 'Error loading data';
+            }
+        })
+        .catch(error => {
+            console.error('❌ Error fetching reserved stats:', error);
+            document.getElementById('reservedCount').textContent = '0';
+            document.getElementById('reservedTrend').textContent = 'Error loading data';
+        });
+}
+
+// Load stats when the page is ready
+document.addEventListener('DOMContentLoaded', loadReservedStats);
+
+
+//BORROWED
+function loadBorrowedStats() {
+    fetch('/super-admin/borrowed-stats')
+        .then(res => {
+            if (!res.ok) throw new Error(`HTTP ${res.status}`);
+            return res.json();
+        })
+        .then(data => {
+            const borrowedCountEl = document.getElementById('borrowedCount');
+            const borrowedTrendEl = document.getElementById('borrowedTrend');
+
+            if (data.status === 'success') {
+                borrowedCountEl.textContent = data.borrowedCount ?? 0;
+                borrowedTrendEl.textContent = data.trend ?? 'No data';
+
+                borrowedTrendEl.classList.remove('negative', 'positive');
+                if (data.trendPercentage < 0) {
+                    borrowedTrendEl.classList.add('negative');
+                } else {
+                    borrowedTrendEl.classList.add('positive');
+                }
+            } else {
+                borrowedCountEl.textContent = '0';
+                borrowedTrendEl.textContent = 'Error loading data';
+            }
+        })
+        .catch(err => {
+            console.error('Error fetching borrowed stats:', err);
+            document.getElementById('borrowedCount').textContent = '0';
+            document.getElementById('borrowedTrend').textContent = 'Error loading data';
+        });
+}
+
+// Load on DOM ready
+document.addEventListener('DOMContentLoaded', loadBorrowedStats);
+
+
+//RETURNED
+function loadReturnedStats() {
+    fetch('/super-admin/returned-stats')
+        .then(res => {
+            if (!res.ok) throw new Error(`HTTP ${res.status}`);
+            return res.json();
+        })
+        .then(data => {
+            const returnedCountEl = document.getElementById('returnedCount');
+            const returnedTrendEl = document.getElementById('returnedTrend');
+
+            if (data.status === 'success') {
+                returnedCountEl.textContent = data.returnedCount ?? 0;
+                returnedTrendEl.textContent = data.trend ?? 'No data';
+
+                returnedTrendEl.classList.remove('negative', 'positive');
+                if (data.trendPercentage < 0) {
+                    returnedTrendEl.classList.add('negative');
+                } else {
+                    returnedTrendEl.classList.add('positive');
+                }
+            } else {
+                returnedCountEl.textContent = '0';
+                returnedTrendEl.textContent = 'Error loading data';
+            }
+        })
+        .catch(err => {
+            console.error('Error fetching returned stats:', err);
+            document.getElementById('returnedCount').textContent = '0';
+            document.getElementById('returnedTrend').textContent = 'Error loading data';
+        });
+}
+
+// Load on DOM ready
+document.addEventListener('DOMContentLoaded', loadReturnedStats);
+
+
+//ALLTIME
+document.addEventListener('DOMContentLoaded', () => {
+
+    function fetchAllTimeStats(url, countElId, trendElId, countKey) {
+        const countEl = document.getElementById(countElId);
+        const trendEl = document.getElementById(trendElId);
+
+        fetch(url)
+            .then(res => res.ok ? res.json() : Promise.reject(res))
+            .then(data => {
+                if (data.status === 'success') {
+                    countEl.textContent = data[countKey] ?? 0;
+                    trendEl.textContent = data.trend ?? 'No data';
+
+                    trendEl.classList.remove('positive', 'negative');
+                    if (data.trendPercentage < 0) {
+                        trendEl.classList.add('negative');
+                    } else {
+                        trendEl.classList.add('positive');
+                    }
+                } else {
+                    countEl.textContent = '0';
+                    trendEl.textContent = 'Error';
+                }
+            })
+            .catch(err => {
+                console.error(`Error fetching ${countElId}:`, err);
+                countEl.textContent = '0';
+                trendEl.textContent = 'Error';
+            });
+    }
+
+    // Fetch all-time stats independently from today's stats
+    fetchAllTimeStats('/super-admin/reserved-stats-alltime', 'reservedCountAllTime', 'reservedTrendAllTime', 'reservedCount');
+    fetchAllTimeStats('/super-admin/borrowed-stats-alltime', 'borrowedCountAllTime', 'borrowedTrendAllTime', 'borrowedCount');
+    fetchAllTimeStats('/super-admin/returned-stats-alltime', 'returnedCountAllTime', 'returnedTrendAllTime', 'returnedCount');
+
+    // Optional: Violations (if implemented)
+    // fetchAllTimeStats('/super-admin/violations-stats-alltime', 'violationsCountAllTime', 'violationsTrendAllTime', 'violationsCount');
+});
+
+
+//UTILIZATIONREP
+document.addEventListener('DOMContentLoaded', function() {
+    // Fetch utilization data from controller
+    fetch('/api/utilization-data') // make sure this matches your route
+        .then(response => response.json())
+        .then(result => {
+            const tableBody = document.querySelector('#grade-school-table tbody');
+
+            // ✅ Clear all old hardcoded rows
+            tableBody.innerHTML = '';
+
+            const { data, gradeSchoolTotals, highSchoolTotals, overallTotals } = result;
+            const months = ['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
+
+            // Helper to render a row for a grade or total
+            const renderRow = (grade, values) => {
+                let row = `<tr><td>${grade}</td>`;
+                months.forEach(m => row += `<td>${values[m] || 0}</td>`);
+                row += `<td class="total-row">${values['Total']}</td></tr>`;
+                return row;
+            };
+
+            // ---------------------------
+            // Grade School Section
+            // ---------------------------
+            tableBody.innerHTML += `<tr class="grade-section"><td colspan="14" style="font-weight:600;">Grade School</td></tr>`;
+            ['Grade 1','Grade 2','Grade 3','Grade 4','Grade 5','Grade 6'].forEach(g => {
+                tableBody.innerHTML += renderRow(g, data[g]);
+            });
+            tableBody.innerHTML += renderRow('Grade School Total', gradeSchoolTotals);
+
+            // ---------------------------
+            // High School Section
+            // ---------------------------
+            tableBody.innerHTML += `<tr class="grade-section"><td colspan="14" style="font-weight:600;">High School</td></tr>`;
+            ['Grade 7','Grade 8','Grade 9','Grade 10','Grade 11','Grade 12'].forEach(g => {
+                tableBody.innerHTML += renderRow(g, data[g]);
+            });
+            tableBody.innerHTML += renderRow('High School Total', highSchoolTotals);
+
+            // ---------------------------
+            // Overall Total
+            // ---------------------------
+            tableBody.innerHTML += renderRow('Overall Total', overallTotals);
+        })
+        .catch(err => console.error('Error loading utilization data:', err));
+});
+
+
+//collegeutil
+
+document.addEventListener('DOMContentLoaded', function() {
+    const collegeTable = document.getElementById('college-table').getElementsByTagName('tbody')[0];
+    const months = ['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
+
+    fetch('/api/college-utilization')
+        .then(response => response.json())
+        .then(result => {
+            const data = result.data;
+            const monthlyTotals = result.monthlyTotals;
+
+            // Clear existing table rows
+            collegeTable.innerHTML = '';
+
+            // Populate each course row
+            for (const [course, counts] of Object.entries(data)) {
+                const row = document.createElement('tr');
+
+                // Course name
+                const courseCell = document.createElement('td');
+                courseCell.textContent = course;
+                row.appendChild(courseCell);
+
+                // Monthly counts
+                months.forEach(month => {
+                    const cell = document.createElement('td');
+                    cell.textContent = counts[month] || 0;
+                    row.appendChild(cell);
+                });
+
+                // Total
+                const totalCell = document.createElement('td');
+                totalCell.textContent = counts['Total'] || 0;
+                totalCell.classList.add('total-row');
+                row.appendChild(totalCell);
+
+                collegeTable.appendChild(row);
+            }
+
+            // Add Monthly Totals row
+            const totalRow = document.createElement('tr');
+            totalRow.classList.add('month-total');
+
+            const totalLabelCell = document.createElement('td');
+            totalLabelCell.textContent = 'Monthly Total';
+            totalRow.appendChild(totalLabelCell);
+
+            months.forEach(month => {
+                const cell = document.createElement('td');
+                cell.textContent = monthlyTotals[month] || 0;
+                totalRow.appendChild(cell);
+            });
+
+            const overallTotalCell = document.createElement('td');
+            overallTotalCell.textContent = monthlyTotals['Total'] || 0;
+            overallTotalCell.classList.add('total-row');
+            totalRow.appendChild(overallTotalCell);
+
+            collegeTable.appendChild(totalRow);
+        })
+        .catch(error => console.error('Error fetching college utilization data:', error));
+});
+
+//COUNTCATALOG
+document.addEventListener('DOMContentLoaded', () => {
+    const cardValue = document.querySelector('.catalog-count-value');
+
+    const fetchCatalogCount = () => {
+        fetch('/catalog/count')
+            .then(response => response.json())
+            .then(data => {
+                if (data.success && typeof data.count !== 'undefined') {
+                    cardValue.textContent = data.count;
+                } else {
+                    cardValue.textContent = 'Error';
+                    console.error('Error fetching catalog count:', data.message || data);
+                }
+            })
+            .catch(error => {
+                cardValue.textContent = 'Error';
+                console.error('Fetch error:', error);
+            });
+    };
+
+    // Initial fetch
+    fetchCatalogCount();
+
+    // Auto-refresh every 10 seconds
+    setInterval(fetchCatalogCount, 10000);
+});
+
+//ALLCOUNT
+document.addEventListener('DOMContentLoaded', () => {
+    const card = document.querySelector('.borrowed-reserved-card .card-value');
+
+    const fetchBorrowedAndReserved = () => {
+        fetch('/library/borrowed-reserved')
+            .then(response => response.json())
+            .then(data => {
+                if (data.success && typeof data.count !== 'undefined') {
+                    card.textContent = data.count;
+                } else {
+                    card.textContent = 'Error';
+                    console.error('Error fetching total:', data.message || data);
+                }
+            })
+            .catch(error => {
+                card.textContent = 'Error';
+                console.error('Fetch error:', error);
+            });
+    };
+
+    // Fetch immediately on load
+    fetchBorrowedAndReserved();
+
+    // Auto-refresh every 10 seconds
+    setInterval(fetchBorrowedAndReserved, 10000);
+});
+</script>
+
 </body>
 </html>

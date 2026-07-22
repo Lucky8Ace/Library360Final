@@ -111,7 +111,7 @@
             </form>
 
             <div class="links">
-                <a href="{{ route('password.request') }}">Forgot Password?</a>
+                <a href="{{ route('password.reset.custom') }}">Forgot Password?</a>
             </div>
         </div>
     </div>
@@ -142,6 +142,41 @@
                 toggleIcon.innerHTML = eyeOpen;
             }
         }
+
+
+
+        // Enhanced showAlert function
+function showAlert(alertId, message) {
+    // Hide all alerts first
+    document.querySelectorAll('.alert').forEach(alert => {
+        alert.style.display = 'none';
+    });
+
+    // Show the specified alert
+    const alert = document.getElementById(alertId);
+    alert.textContent = message;
+    alert.style.display = 'block';
+
+    // Auto-hide after 5 seconds only for success messages
+    if (alertId === 'successAlert') {
+        setTimeout(function() {
+            alert.style.display = 'none';
+        }, 5000);
+    }
+}
+
+// Password strength calculation (keep your existing one)
+function calculatePasswordStrength(password) {
+    let strength = 0;
+
+    if (password.length >= 8) strength += 20;
+    if (/[A-Z]/.test(password)) strength += 20;
+    if (/[a-z]/.test(password)) strength += 20;
+    if (/[0-9]/.test(password)) strength += 20;
+    if (/[^A-Za-z0-9]/.test(password)) strength += 20;
+
+    return strength;
+}
     </script>
 </body>
 </html>

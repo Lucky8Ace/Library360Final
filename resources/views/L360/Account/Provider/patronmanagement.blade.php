@@ -1,4 +1,3 @@
-
 <html lang="en">
 <head>
   <meta charset="utf-8" />
@@ -21,12 +20,10 @@
       --accent-2: #d4af37;
       --shadow: 0 6px 20px rgba(2,6,23,0.6);
       --text-primary: #e6eef6;
-      --bg-gradient: linear-gradient(180deg, #071126 0%, #071b2a 100%);
+      --bg-gradient: linear-gradient(180deg, #1a1a1a 50%, #071b2a 100%);
       --card-gradient: linear-gradient(180deg, rgba(255,255,255,0.02), rgba(255,255,255,0.015));
       font-family: Inter, ui-sans-serif, system-ui, Arial, Helvetica, sans-serif;
     }
-
-
 
     /* Light / day theme overrides */
     :root.day-mode {
@@ -387,8 +384,6 @@
     <div class="tabs" role="tablist">
       <div class="tab active" data-tab="search">Search Patrons</div>
       <div class="tab" data-tab="add">Add New Patron</div>
-      <div class="tab" data-tab="categories">Patron Categories</div>
-      <div class="tab" data-tab="reports">Reports</div>
     </div>
 
     <!-- Search Patrons Section -->
@@ -412,8 +407,6 @@
             <option value="id-desc">ID (Descending)</option>
             <option value="date-newest">Newest First</option>
             <option value="date-oldest">Oldest First</option>
-            <option value="fines-high">Fines (High to Low)</option>
-            <option value="fines-low">Fines (Low to High)</option>
           </select>
         </div>
       </div>
@@ -432,10 +425,6 @@
           <div class="muted">Active Patrons</div>
         </div>
         <div class="stat-card">
-          <div class="stat-value" id="fines-owed">₱0</div>
-          <div class="muted">Total Fines Owed</div>
-        </div>
-        <div class="stat-card">
           <div class="stat-value" id="new-this-month">0</div>
           <div class="muted">New This Month</div>
         </div>
@@ -452,7 +441,7 @@
           <h3>Personal Information</h3>
 
           <label for="patron-id" class="required">Patron ID</label>
-          <input type="text" id="patron-id" required>
+          <input type="number" id="patron-id" required placeholder="Enter Patron ID" />
           <div id="patron-id-error" class="error">Please enter a patron ID</div>
 
           <label for="firstname" class="required">First Name</label>
@@ -468,7 +457,8 @@
           <div id="email-error" class="error">Please enter a valid email address</div>
 
           <label for="phone">Phone Number</label>
-          <input type="tel" id="phone">
+          <input type="number" id="phone" pattern="[0-9]{10}" placeholder="Enter 10-digit phone number" required>
+
         </div>
       </div>
 
@@ -479,17 +469,39 @@
           <label for="category" class="required">Patron Category</label>
           <select id="category" required>
             <option value="">Select a category</option>
-            <!-- Categories will be dynamically populated -->
+                <option value="super_admin">Super Admin</option>
+                <option value="students">Students</option>
+                <option value="faculty">Faculty</option>
+                <option value="librarian">Librarian</option>
+                <option value="head_librarian">Head Librarian</option>
+                <option value="assistant_librarian">Assistant Librarian</option>
           </select>
           <div id="category-error" class="error">Please select a category</div>
 
           <label for="year-level" class="required">Year Level</label>
           <select id="year-level" required>
             <option value="">Select year level</option>
-            <optgroup label="Basic Education">
-              <option value="Elementary">Elementary</option>
-              <option value="Junior High School">Junior High School</option>
-              <option value="Senior High School">Senior High School</option>
+                <optgroup label="Basic Education">
+                    <optgroup label="Elementary">
+                    <option value="Grade 1">Grade 1</option>
+                    <option value="Grade 2">Grade 2</option>
+                    <option value="Grade 3">Grade 3</option>
+                    <option value="Grade 4">Grade 4</option>
+                    <option value="Grade 5">Grade 5</option>
+                    <option value="Grade 6">Grade 6</option>
+                </optgroup>
+
+                <optgroup label="Junior High School">
+                    <option value="Grade 7">Grade 7</option>
+                    <option value="Grade 8">Grade 8</option>
+                    <option value="Grade 9">Grade 9</option>
+                    <option value="Grade 10">Grade 10</option>
+                </optgroup>
+
+                <optgroup label="Senior High School">
+                    <option value="Grade 11">Grade 11</option>
+                    <option value="Grade 12">Grade 12</option>
+                </optgroup>
             </optgroup>
             <optgroup label="College">
               <option value="1st Year">1st Year</option>
@@ -574,82 +586,6 @@
   </form>
 </section>
 
-    <!-- Patron Categories Section -->
-    <section id="categories" class="card" style="display:none" role="tabpanel">
-      <h2>Patron Categories</h2>
-      <p class="muted">Manage different patron types and their borrowing privileges</p>
-
-      <div class="grid">
-        <div>
-          <h3>Category List</h3>
-          <div class="patron-list" id="category-list">
-            <!-- Category items will be dynamically inserted here -->
-          </div>
-        </div>
-
-        <div>
-          <h3 id="category-form-title">Add New Category</h3>
-          <form id="category-form">
-            <label for="category-name" class="required">Category Name</label>
-            <input type="text" id="category-name" required>
-            <div id="category-name-error" class="error">Please enter a category name</div>
-
-            <label for="loan-period" class="required">Loan Period (days)</label>
-            <input type="number" id="loan-period" value="14" min="1" required>
-            <div id="loan-period-error" class="error">Please enter a valid loan period</div>
-
-            <label for="max-items" class="required">Maximum Items</label>
-            <input type="number" id="max-items" value="5" min="1" required>
-            <div id="max-items-error" class="error">Please enter a valid maximum items value</div>
-
-            <label for="fee-rate">Annual Fee (₱)</label>
-            <input type="number" id="fee-rate" value="0" min="0">
-
-            <div class="modal-actions" style="margin-top:15px;">
-              <button type="submit" id="save-category"><i class="fas fa-save"></i> Save Category</button>
-              <button type="button" id="cancel-category" style="background:var(--danger);display:none"><i class="fas fa-times"></i> Cancel</button>
-            </div>
-          </form>
-          <div id="category-form-message" class="muted" style="margin-top:12px;"></div>
-        </div>
-      </div>
-    </section>
-
-    <!-- Reports Section -->
-    <section id="reports" class="card" style="display:none" role="tabpanel">
-      <h2>Patron Reports</h2>
-      <p class="muted">Generate reports on patron activity and membership</p>
-
-      <div class="grid">
-        <div class="stat-card">
-          <h3><i class="fas fa-chart-bar"></i> Membership Statistics</h3>
-          <p>Generate reports on patron categories and registration trends.</p>
-          <button style="margin-top:10px;"><i class="fas fa-download"></i> Generate Report</button>
-        </div>
-
-        <div class="stat-card">
-          <h3><i class="fas fa-money-bill-wave"></i> Fines & Fees Report</h3>
-          <p>View outstanding fines, payment history, and fee collection statistics.</p>
-          <button style="margin-top:10px;"><i class="fas fa-download"></i> Generate Report</button>
-        </div>
-
-        <div class="stat-card">
-          <h3><i class="fas fa-book"></i> Circulation Activity</h3>
-          <p>Analyze borrowing patterns, popular items, and patron engagement.</p>
-          <button style="margin-top:10px;"><i class="fas fa-download"></i> Generate Report</button>
-        </div>
-
-        <div class="stat-card">
-          <h3><i class="fas fa-user-plus"></i> New Registrations</h3>
-          <p>List of new patrons registered in a specific time period.</p>
-          <button style="margin-top:10px;"><i class="fas fa-download"></i> Generate Report</button>
-        </div>
-      </div>
-    </section>
-
-    <footer>
-      Koha Patron Management Module — Data is stored in your browser's localStorage
-    </footer>
   </div>
 
 
@@ -701,6 +637,12 @@
                         <select id="edit-category" name="category" required>
                             <option value="">Select a category</option>
                             <!-- dynamically populate categories -->
+                                <option value="super_admin">Super Admin</option>
+                                <option value="students">Students</option>
+                                <option value="faculty">Faculty</option>
+                                <option value="librarian">Librarian</option>
+                                <option value="head_librarian">Head Librarian</option>
+                                <option value="assistant_librarian">Assistant Librarian</option>
                         </select>
                         <div id="edit-category-error" class="error" style="display:none;">Please select a category</div>
 
@@ -708,9 +650,26 @@
                         <select id="edit-year-level" name="year_level" required>
                             <option value="">Select year level</option>
                             <optgroup label="Basic Education">
-                                <option value="Elementary">Elementary</option>
-                                <option value="Junior High School">Junior High School</option>
-                                <option value="Senior High School">Senior High School</option>
+                                <optgroup label="Elementary">
+                                    <option value="Grade 1">Grade 1</option>
+                                    <option value="Grade 2">Grade 2</option>
+                                    <option value="Grade 3">Grade 3</option>
+                                    <option value="Grade 4">Grade 4</option>
+                                    <option value="Grade 5">Grade 5</option>
+                                    <option value="Grade 6">Grade 6</option>
+                                </optgroup>
+
+                                <optgroup label="Junior High School">
+                                    <option value="Grade 7">Grade 7</option>
+                                    <option value="Grade 8">Grade 8</option>
+                                    <option value="Grade 9">Grade 9</option>
+                                    <option value="Grade 10">Grade 10</option>
+                                </optgroup>
+
+                                <optgroup label="Senior High School">
+                                    <option value="Grade 11">Grade 11</option>
+                                    <option value="Grade 12">Grade 12</option>
+                                </optgroup>
                             </optgroup>
                             <optgroup label="College">
                                 <option value="1st Year">1st Year</option>
@@ -770,7 +729,14 @@
                                 <i class="fas fa-rotate"></i>
                             </button>
                         </div>
-                        <small class="muted">Leave blank to keep current password. Auto-generated password meets all security requirements.</small>
+                        <small class="muted">Leave blank to keep current password.</small>
+                        <div style="margin-top: 12px;">
+                            <button type="button" id="delete-patron"
+                                style="background:var(--danger); color:white; padding:8px 12px; border:none; border-radius:4px; cursor:pointer;">
+                                <i class="fas fa-trash-alt"></i> Delete Patron
+                            </button>
+                        </div>
+
                     </div>
                 </div>
             </div>
@@ -789,24 +755,6 @@
         </form>
     </div>
 </div>
-
-
-
-  <!-- Delete Confirmation Modal -->
-  <div class="modal" id="delete-modal">
-    <div class="modal-content">
-      <div class="modal-header">
-        <h3>Delete Category</h3>
-        <button class="modal-close" id="close-delete-modal">&times;</button>
-      </div>
-      <p>Are you sure you want to delete this category? This action cannot be undone.</p>
-      <p id="delete-message" class="muted" style="margin-top:10px;"></p>
-      <div class="modal-actions">
-        <button id="confirm-delete" style="background:var(--danger)">Delete</button>
-        <button id="cancel-delete">Cancel</button>
-      </div>
-    </div>
-  </div>
 
   <button class="theme-toggle" id="themeToggle" title="Toggle light/dark" aria-label="Toggle theme">
     <i class="fas fa-moon"></i>
@@ -1052,40 +1000,55 @@ function ensureSamplePatrons() {
 }
 
 // Initialize sample category data if empty
+// Initialize sample category data if empty
 function ensureSampleCategories() {
-  if (!localStorage.getItem(S.CATEGORIES)) {
-    const sampleCategories = [
-      {
-        id: 'student',
-        name: 'Student',
-        loanPeriod: 14,
-        maxItems: 10,
-        feeRate: 0
-      },
-      {
-        id: 'faculty',
-        name: 'Faculty',
-        loanPeriod: 30,
-        maxItems: 20,
-        feeRate: 0
-      },
-      {
-        id: 'staff',
-        name: 'Staff',
-        loanPeriod: 21,
-        maxItems: 15,
-        feeRate: 0
-      },
-      {
-        id: 'community',
-        name: 'Community Member',
-        loanPeriod: 14,
-        maxItems: 5,
-        feeRate: 500
-      }
-    ];
-    save(S.CATEGORIES, sampleCategories);
-  }
+  // ALWAYS set the new categories (overwrites any existing ones)
+  const newCategories = [
+    {
+      id: 'super_admin',
+      name: 'Super Admin',
+      loanPeriod: 365,
+      maxItems: 100,
+      feeRate: 0
+    },
+    {
+      id: 'students',
+      name: 'Students',
+      loanPeriod: 14,
+      maxItems: 10,
+      feeRate: 0
+    },
+    {
+      id: 'faculty',
+      name: 'Faculty',
+      loanPeriod: 30,
+      maxItems: 20,
+      feeRate: 0
+    },
+    {
+      id: 'librarian',
+      name: 'Librarian',
+      loanPeriod: 60,
+      maxItems: 50,
+      feeRate: 0
+    },
+    {
+      id: 'head_librarian',
+      name: 'Head Librarian',
+      loanPeriod: 90,
+      maxItems: 100,
+      feeRate: 0
+    },
+    {
+      id: 'assistant_librarian',
+      name: 'Assistant Librarian',
+      loanPeriod: 60,
+      maxItems: 50,
+      feeRate: 0
+    }
+  ];
+  save(S.CATEGORIES, newCategories);
+  console.log('Categories updated to new list');
 }
 
 // Tab functionality
@@ -1100,8 +1063,6 @@ function setupTabs() {
       if (tab === 'search') {
         renderPatronList();
         updateStats();
-      } else if (tab === 'categories') {
-        renderCategoryList();
       }
     });
   });
@@ -1508,11 +1469,10 @@ function renderPatronList() {
       <div class="patron-info">
         <strong>${patron.firstname} ${patron.surname}</strong> (${patron.id})
         <div class="muted">${categoryName} • ${yearLevelDisplay} • ${courseDisplay} • ${patron.email}</div>
-        <div class="muted small">Registered: ${new Date(patron.registered).toLocaleDateString()} • Fines: ₱${patron.fines || 0}</div>
       </div>
       <div class="patron-actions">
         <button class="edit-patron-btn" data-id="${patron.id}" style="background:#3b82f6"><i class="fas fa-edit"></i></button>
-        <button class="delete-btn" data-id="${patron.id}" style="background:var(--danger)"><i class="fas fa-trash"></i></button>
+
       </div>
     `;
     listEl.appendChild(item);
@@ -1542,7 +1502,7 @@ function renderPatronList() {
   });
 }
 
-// Update statistics
+// Update statistics (removed fines calculation)
 function updateStats() {
   const patrons = load(S.PATRONS);
   const now = new Date();
@@ -1551,9 +1511,6 @@ function updateStats() {
 
   qs('#total-patrons').textContent = patrons.length;
   qs('#active-patrons').textContent = patrons.filter(p => p.status === 'active').length;
-
-  const totalFines = patrons.reduce((sum, p) => sum + (p.fines || 0), 0);
-  qs('#fines-owed').textContent = `₱${totalFines}`;
 
   // Count new patrons this month
   const newThisMonth = patrons.filter(p => {
@@ -1712,77 +1669,6 @@ function updatePatron() {
   return true;
 }
 
-// Render category list
-function renderCategoryList() {
-  const categories = load(S.CATEGORIES);
-  const listEl = qs('#category-list');
-  listEl.innerHTML = '';
-
-  if (categories.length === 0) {
-    listEl.innerHTML = '<div class="muted" style="text-align:center;padding:20px;">No categories found</div>';
-    return;
-  }
-
-  categories.forEach(category => {
-    const item = document.createElement('div');
-    item.className = 'patron-item';
-    item.innerHTML = `
-      <div class="patron-info">
-        <strong>${category.name}</strong>
-        <div class="muted">Loan period: ${category.loanPeriod} days • Max items: ${category.maxItems} • Annual fee: ₱${category.feeRate}</div>
-      </div>
-      <div class="patron-actions">
-        <button class="edit-category-btn" data-id="${category.id}" style="background:#3b82f6"><i class="fas fa-edit"></i></button>
-        <button class="delete-category-btn" data-id="${category.id}" style="background:var(--danger)"><i class="fas fa-trash"></i></button>
-      </div>
-    `;
-    listEl.appendChild(item);
-  });
-
-  // Add event listeners to buttons
-  qsa('.edit-category-btn').forEach(btn => {
-    btn.addEventListener('click', () => {
-      const id = btn.dataset.id;
-      const category = categories.find(c => c.id === id);
-      if (category) {
-        // Populate form for editing
-        qs('#category-name').value = category.name;
-        qs('#loan-period').value = category.loanPeriod;
-        qs('#max-items').value = category.maxItems;
-        qs('#fee-rate').value = category.feeRate;
-
-        // Change form to edit mode
-        qs('#category-form-title').textContent = 'Edit Category';
-        qs('#save-category').innerHTML = '<i class="fas fa-save"></i> Update Category';
-        qs('#cancel-category').style.display = 'block';
-        qs('#category-form').dataset.editId = id;
-      }
-    });
-  });
-
-  qsa('.delete-category-btn').forEach(btn => {
-    btn.addEventListener('click', () => {
-      const id = btn.dataset.id;
-      const category = categories.find(c => c.id === id);
-      if (category) {
-        // Check if category is in use
-        const patrons = load(S.PATRONS);
-        const categoryInUse = patrons.some(p => p.category === id);
-
-        if (categoryInUse) {
-          qs('#delete-message').textContent = 'This category is currently in use by patrons and cannot be deleted.';
-        } else {
-          qs('#delete-message').textContent = '';
-        }
-
-        // Show delete confirmation modal
-        qs('#delete-modal').style.display = 'flex';
-        qs('#confirm-delete').dataset.deleteId = id;
-      }
-    });
-  });
-}
-
 // Populate category dropdown in patron form
 function populateCategoryDropdown(selectId = 'category') {
   const categories = load(S.CATEGORIES);
@@ -1795,128 +1681,6 @@ function populateCategoryDropdown(selectId = 'category') {
     option.textContent = category.name;
     selectEl.appendChild(option);
   });
-}
-
-// Validate category form
-function validateCategoryForm() {
-  let isValid = true;
-  const requiredFields = [
-    {id: 'category-name', error: 'category-name-error'},
-    {id: 'loan-period', error: 'loan-period-error'},
-    {id: 'max-items', error: 'max-items-error'}
-  ];
-
-  // Clear previous errors
-  qsa('.error').forEach(el => el.style.display = 'none');
-  qsa('.error-field').forEach(el => el.classList.remove('error-field'));
-
-  // Check required fields
-  requiredFields.forEach(field => {
-    const element = qs(`#${field.id}`);
-    if (!element.value.trim() || (element.type === 'number' && element.value < 1)) {
-      element.classList.add('error-field');
-      qs(`#${field.error}`).style.display = 'block';
-      isValid = false;
-    }
-  });
-
-  // Check if category name already exists (for new categories)
-  const categoryName = qs('#category-name').value;
-  const categories = load(S.CATEGORIES);
-  const isEditMode = qs('#category-form').dataset.editId;
-
-  if (!isEditMode && categories.some(c => c.name.toLowerCase() === categoryName.toLowerCase())) {
-    qs('#category-name').classList.add('error-field');
-    qs('#category-name-error').textContent = 'Category name already exists';
-    qs('#category-name-error').style.display = 'block';
-    isValid = false;
-  }
-
-  return isValid;
-}
-
-// Save category
-function saveCategory() {
-  if (!validateCategoryForm()) return false;
-
-  const categories = load(S.CATEGORIES);
-  const isEditMode = qs('#category-form').dataset.editId;
-
-  const categoryData = {
-    id: isEditMode || generateCategoryId(qs('#category-name').value),
-    name: qs('#category-name').value,
-    loanPeriod: parseInt(qs('#loan-period').value),
-    maxItems: parseInt(qs('#max-items').value),
-    feeRate: parseInt(qs('#fee-rate').value) || 0
-  };
-
-  let updatedCategories;
-  if (isEditMode) {
-    updatedCategories = categories.map(c => c.id === isEditMode ? categoryData : c);
-  } else {
-    updatedCategories = [...categories, categoryData];
-  }
-
-  save(S.CATEGORIES, updatedCategories);
-
-  // Show success message
-  const msgEl = qs('#category-form-message');
-  msgEl.textContent = `Category ${isEditMode ? 'updated' : 'added'} successfully`;
-  msgEl.style.cssText = `
-    color: #059669;
-    background: #f0fdf4;
-    border: 1px solid #bbf7d0;
-    border-radius: 0.375rem;
-    padding: 0.75rem;
-    margin: 1rem 0;
-    font-weight: 500;
-  `;
-
-  // Reset form
-  setTimeout(() => {
-    msgEl.textContent = '';
-    msgEl.style.cssText = '';
-    resetCategoryForm();
-    renderCategoryList();
-    populateCategoryDropdown();
-    populateCategoryDropdown('edit-category');
-  }, 2000);
-
-  return true;
-}
-
-// Generate category ID from name
-function generateCategoryId(name) {
-  return name.toLowerCase().replace(/\s+/g, '-');
-}
-
-// Reset category form
-function resetCategoryForm() {
-  qs('#category-form').reset();
-  qs('#category-form-title').textContent = 'Add New Category';
-  qs('#save-category').innerHTML = '<i class="fas fa-save"></i> Save Category';
-  qs('#cancel-category').style.display = 'none';
-  delete qs('#category-form').dataset.editId;
-  qsa('.error').forEach(el => el.style.display = 'none');
-  qsa('.error-field').forEach(el => el.classList.remove('error-field'));
-}
-
-// Delete category
-function deleteCategory(id) {
-  const categories = load(S.CATEGORIES);
-  const updatedCategories = categories.filter(c => c.id !== id);
-  save(S.CATEGORIES, updatedCategories);
-  renderCategoryList();
-  populateCategoryDropdown();
-  populateCategoryDropdown('edit-category');
-  qs('#delete-modal').style.display = 'none';
-}
-
-// Theme toggle functionality
-function setThemeIcon() {
-  const themeToggle = qs('#themeToggle');
-  const isDay = document.documentElement.classList.contains('day-mode');
-  themeToggle.innerHTML = isDay ? '<i class="fas fa-sun" style="color:var(--accent-2)"></i>' : '<i class="fas fa-moon" style="color:var(--accent-2)"></i>';
 }
 
 // Generate a strong random password
@@ -1955,7 +1719,6 @@ function init() {
   setupTabs();
   renderPatronList();
   updateStats();
-  renderCategoryList();
   populateCategoryDropdown();
   populateCategoryDropdown('edit-category');
 
@@ -1972,14 +1735,6 @@ function init() {
     renderPatronList();
   });
 
-  // Category form functionality
-  qs('#category-form').addEventListener('submit', e => {
-    e.preventDefault();
-    saveCategory();
-  });
-
-  qs('#cancel-category').addEventListener('click', resetCategoryForm);
-
   // Edit patron modal functionality
   qs('#edit-patron-form').addEventListener('submit', e => {
     e.preventDefault();
@@ -1993,22 +1748,6 @@ function init() {
   qs('#cancel-edit-patron').addEventListener('click', () => {
     qs('#edit-patron-modal').style.display = 'none';
   });
-
-  // Delete modal functionality
-  qs('#close-delete-modal').addEventListener('click', () => {
-    qs('#delete-modal').style.display = 'none';
-  });
-
-  qs('#cancel-delete').addEventListener('click', () => {
-    qs('#delete-modal').style.display = 'none';
-  });
-
-  qs('#confirm-delete').addEventListener('click', () => {
-    const id = qs('#confirm-delete').dataset.deleteId;
-    deleteCategory(id);
-  });
-
-
 
   // Password functionality
   const passwordInput = document.getElementById("password");
@@ -2058,13 +1797,78 @@ qs('#themeToggle').addEventListener('click', () => {
   setThemeIcon();
 });
 
+// Set theme icon
+function setThemeIcon() {
+  const themeToggle = qs('#themeToggle');
+  const isDay = document.documentElement.classList.contains('day-mode');
+  themeToggle.innerHTML = isDay ? '<i class="fas fa-sun" style="color:var(--accent-2)"></i>' : '<i class="fas fa-moon" style="color:var(--accent-2)"></i>';
+}
+
 // Initialize the application
 init();
 
+document.getElementById('delete-patron').addEventListener('click', function() {
+    const patronName = document.getElementById('edit-firstname').value + ' ' +
+                       document.getElementById('edit-surname').value;
 
+    const confirmDelete = confirm(`Are you sure you want to delete the patron "${patronName}"? This action cannot be undone.`);
 
+    if (!confirmDelete) return;
 
+    const patronId = document.getElementById('edit-patron-id').value;
+    const dbId = document.getElementById('edit-db-id').value; // MongoDB ID
 
-  </script>
+    fetch(`/patrons/${patronId}`, {
+        method: 'DELETE',
+        headers: {
+            'X-CSRF-TOKEN': document.querySelector('input[name="_token"]').value,
+            'Content-Type': 'application/json'
+        },
+        body: JSON.stringify({ db_id: dbId })
+    })
+    .then(res => res.json())
+    .then(data => {
+        // Always remove the patron from frontend list and localStorage
+        const patrons = load(S.PATRONS);
+        const updatedPatrons = patrons.filter(p => p.id !== patronId);
+        save(S.PATRONS, updatedPatrons);
+
+        const patronListEl = document.getElementById('patron-list');
+        const patronItemEl = Array.from(patronListEl.children).find(el =>
+            el.querySelector('.edit-patron-btn')?.dataset.id === patronId
+        );
+        if (patronItemEl) patronItemEl.remove();
+
+        updateStats();
+        document.getElementById('close-edit-patron-modal').click();
+
+        // Show success or warning based on server response
+        if (data.success) {
+            alert('Patron deleted successfully.');
+        } else {
+            alert('Patron was not found on the server, but removed from the list.');
+        }
+    })
+    .catch(err => {
+        console.error(err);
+        // Still remove from frontend if AJAX fails
+        const patrons = load(S.PATRONS);
+        const updatedPatrons = patrons.filter(p => p.id !== patronId);
+        save(S.PATRONS, updatedPatrons);
+
+        const patronListEl = document.getElementById('patron-list');
+        const patronItemEl = Array.from(patronListEl.children).find(el =>
+            el.querySelector('.edit-patron-btn')?.dataset.id === patronId
+        );
+        if (patronItemEl) patronItemEl.remove();
+
+        updateStats();
+        document.getElementById('close-edit-patron-modal').click();
+
+        alert('An error occurred while contacting the server, but the patron was removed from the list.');
+    });
+});
+
+</script>
 </body>
 </html>

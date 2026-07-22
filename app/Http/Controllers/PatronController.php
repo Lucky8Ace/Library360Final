@@ -1,13 +1,15 @@
 <?php
 
 namespace App\Http\Controllers;
-
+use Illuminate\Support\Facades\Log;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Storage;
 use Illuminate\Support\Facades\Validator;
 use Illuminate\Support\Facades\Hash;
 use Illuminate\Http\Request;
 use App\Models\User;
+use MongoDB\Client as MongoClient;
+use Carbon\Carbon;
 
 class PatronController extends Controller
 {
@@ -31,6 +33,25 @@ class PatronController extends Controller
         $validated['password'] = Hash::make($validated['password']);
 
         $patron = User::create($validated);
+
+        try {
+            $client = new MongoClient('mongodb://127.0.0.1:27017');
+            $db = $client->selectDatabase('Library360');
+            $apiLogs = $db->selectCollection('ApiLogs');
+
+            $apiLogs->insertOne([
+                'type' => 'Patron Added',
+                'email' => Auth::user()->email ?? 'system', // the account performing the action
+                'ip' => request()->ip(),
+                'user_agent' => request()->header('User-Agent'),
+                'route' => request()->path(),
+                'method' => request()->method(),
+                'status' => 'success',
+                'timestamp' => new \MongoDB\BSON\UTCDateTime()
+            ]);
+        } catch (\Exception $e) {
+            // silently ignore logging failure
+        }
 
         return response()->json([
             'success' => true,
@@ -65,6 +86,25 @@ public function update(Request $request, $id)
             return response()->json([
                 'errors' => $validator->errors()
             ], 422);
+        }
+
+        try {
+            $client = new MongoClient('mongodb://127.0.0.1:27017');
+            $db = $client->selectDatabase('Library360');
+            $apiLogs = $db->selectCollection('ApiLogs');
+
+            $apiLogs->insertOne([
+                'type' => 'Patron Updated',
+                'email' => Auth::user()->email ?? 'system',
+                'ip' => request()->ip(),
+                'user_agent' => request()->header('User-Agent'),
+                'route' => request()->path(),
+                'method' => request()->method(),
+                'status' => 'success',
+                'timestamp' => new \MongoDB\BSON\UTCDateTime()
+            ]);
+        } catch (\Exception $e) {
+            // fail silently
         }
 
         // Update full name
@@ -114,6 +154,64 @@ public function update(Request $request, $id)
         ], 500);
     }
 }
+
+public function destroy(Request $request, $patronId)
+{
+    try {
+        // Connect to MongoDB
+        $client = new \MongoDB\Client(env('MONGO_DSN', 'mongodb://127.0.0.1:27017'));
+        $db = $client->selectDatabase('Library360');
+        $usersCollection = $db->selectCollection('users');
+
+        // Find the user by patron_id or MongoDB ID
+        $dbId = $request->input('db_id'); // optional MongoDB _id
+        $filter = $dbId
+            ? ['_id' => new \MongoDB\BSON\ObjectId($dbId)]
+            : ['patron_id' => $patronId];
+
+        $result = $usersCollection->deleteOne($filter);
+
+        if ($result->getDeletedCount() > 0) {
+            // Log successful deletion
+            try {
+                $apiLogs = $db->selectCollection('ApiLogs');
+                $apiLogs->insertOne([
+                    'type' => 'Patron Deleted',
+                    'patron_id' => $patronId,
+                    'email' => Auth::user()->email ?? 'system',
+                    'ip' => $request->ip(),
+                    'user_agent' => $request->header('User-Agent'),
+                    'route' => $request->path(),
+                    'method' => $request->method(),
+                    'status' => 'success',
+                    'timestamp' => new \MongoDB\BSON\UTCDateTime()
+                ]);
+            } catch (\Exception $e) {
+                // fail silently
+            }
+
+            return response()->json([
+                'success' => true,
+                'message' => 'Patron deleted successfully.'
+            ]);
+        } else {
+            return response()->json([
+                'success' => false,
+                'message' => 'Patron not found or already deleted.'
+            ], 404);
+        }
+
+    } catch (\Exception $e) {
+        return response()->json([
+            'success' => false,
+            'message' => 'Error deleting patron: ' . $e->getMessage()
+        ], 500);
+    }
+}
+
+
+//login
+
 
 
 

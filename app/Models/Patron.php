@@ -19,5 +19,7 @@ class Patron extends Authenticatable
         'year_level',
         'course',
         'notes',
+        'profile_picture',
+        'password'
     ];
 }

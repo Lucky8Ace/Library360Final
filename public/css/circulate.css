@@ -2,7 +2,7 @@
       --bg:#0f1724; --card:#0b1220; --muted:#9aa4b2; --accent:#0c4b33; --danger:#ef4444; --glass: rgba(255,255,255,0.03);
       --accent-2:#d4af37; --shadow: 0 6px 20px rgba(2,6,23,0.6);
       --text-primary:#e6eef6;
-      --bg-gradient: linear-gradient(180deg,#071126 0%, #071b2a 100%);
+      --bg-gradient: linear-gradient(180deg,#1e1e1e 0%, #071b2a 100%);
       --card-gradient: linear-gradient(180deg, rgba(255,255,255,0.02), rgba(255,255,255,0.015));
       font-family: Inter, ui-sans-serif, system-ui, Arial, Helvetica, sans-serif;
     }
@@ -362,3 +362,350 @@
         justify-content: flex-end;
       }
     }
+/* Check-in and Renewal specific styles */
+.checkin-item, .renewal-item {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 12px;
+  border-radius: 8px;
+  margin-bottom: 10px;
+  background: rgba(255, 255, 255, 0.02);
+  border: 1px solid rgba(255, 255, 255, 0.05);
+}
+
+#checkin-result {
+    background-color: white;
+    padding: 16px;
+    border-radius: 8px;
+    border-left: 4px solid #e2e8f0;
+    margin-top: 12px;
+    box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
+    color: #2d3748;
+    font-family: Arial, sans-serif;
+    line-height: 1.5;
+  }
+
+#checkin-result {
+  background-color: white;
+  padding: 16px;
+  border-radius: 8px;
+  border-left: 4px solid #e2e8f0;
+  margin-top: 12px;
+  box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
+  color: #1a202c; /* Darker text for better contrast */
+  font-family: "Segoe UI", Arial, sans-serif;
+  font-size: 16px; /* Slightly larger text */
+  font-weight: 600; /* Bold text for readability */
+  line-height: 1.6;
+  word-wrap: break-word;
+  display: none; /* Hidden by default */
+}
+
+/* Success message */
+#checkin-result.success {
+  border-left-color: #48bb78;
+  background-color: #f0fff4;
+  color: #22543d; /* Dark green text */
+}
+
+/* Error message */
+#checkin-result.error {
+  border-left-color: #f56565;
+  background-color: #fff5f5;
+  color: #742a2a; /* Dark red text */
+}
+
+/* Warning message */
+#checkin-result.warning {
+  border-left-color: #ed8936;
+  background-color: #fffaf0;
+  color: #7b341e; /* Dark orange text */
+}
+
+/* Show only when there's content */
+#checkin-result:not(:empty) {
+  display: block;
+}
+
+
+.checkin-item-info, .renewal-item-info {
+  flex: 1;
+}
+
+.checkin-item-actions, .renewal-item-actions {
+  display: flex;
+  gap: 8px;
+}
+
+/* Quick action buttons */
+.quick-action-container {
+  display: flex;
+  justify-content: flex-end;
+  margin-top: 14px;
+}
+
+/* Modal styles */
+.modal {
+  display: none;
+  position: fixed;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
+  background: rgba(0, 0, 0, 0.7);
+  z-index: 1000;
+  align-items: center;
+  justify-content: center;
+}
+
+.modal-content {
+  background: var(--card);
+  border-radius: 12px;
+  padding: 24px;
+  width: 90%;
+  max-width: 700px;
+  max-height: 90vh;
+  overflow-y: auto;
+  box-shadow: var(--shadow);
+  border: 1px solid rgba(255,255,255,0.05);
+}
+
+.modal-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 20px;
+}
+
+.close-modal {
+  background: none;
+  border: none;
+  color: var(--muted);
+  font-size: 24px;
+  cursor: pointer;
+}
+
+/* Error message styling */
+.error {
+  color: var(--danger);
+  font-size: 12px;
+  margin-top: 4px;
+  display: none;
+}
+
+/* Required field indicator */
+.required-field::after {
+  content: " *";
+  color: var(--danger);
+}
+
+/* Responsive styles for mobile */
+@media (max-width:900px){
+  .checkin-item, .renewal-item {
+    flex-direction: column;
+    gap: 10px;
+    align-items: flex-start;
+  }
+
+  .checkin-item-actions, .renewal-item-actions {
+    width: 100%;
+    justify-content: flex-end;
+  }
+
+  .quick-action-container {
+    justify-content: flex-start;
+  }
+
+  .modal-content {
+    width: 95%;
+    padding: 16px;
+  }
+}
+
+
+/* Minimal Circulation Logs Styles - Clean Layout */
+.log-item {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-start;
+    padding: 20px;
+    border-bottom: 1px solid rgba(255,255,255,0.03);
+    transition: background-color 0.2s ease;
+    gap: 16px;
+}
+
+.log-item:hover {
+    background-color: rgba(255,255,255,0.02);
+}
+
+.log-item-main {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+}
+
+.log-item-meta {
+    text-align: right;
+    min-width: 120px;
+}
+
+.log-type-badge {
+    display: inline-block;
+    padding: 6px 12px;
+    border-radius: 6px;
+    font-size: 12px;
+    font-weight: 600;
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+}
+
+.log-type-checkout {
+    background: rgba(12, 75, 51, 0.2);
+    color: #48bb78;
+}
+
+.log-type-returned {
+    background: rgba(66, 153, 225, 0.15);
+    color: #63b3ed;
+}
+
+.log-type-reserved {
+    background: rgba(212, 175, 55, 0.15);
+    color: #d4af37;
+}
+
+.log-type-renewed {
+    background: rgba(128, 90, 213, 0.15);
+    color: #9f7aea;
+}
+
+.log-type-other {
+    background: rgba(160, 174, 192, 0.15);
+    color: #cbd5e0;
+}
+
+.log-item-header {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    margin-bottom: 4px;
+}
+
+.log-item-title {
+    font-weight: 600;
+    color: var(--text-primary);
+    font-size: 15px;
+}
+
+.log-item-barcode {
+    color: var(--muted);
+    font-size: 13px;
+    font-weight: 500;
+    background: rgba(255,255,255,0.05);
+    padding: 2px 8px;
+    border-radius: 4px;
+}
+
+.log-item-details {
+    color: var(--muted);
+    font-size: 13px;
+    line-height: 1.5;
+}
+
+.log-item-patron {
+    margin-bottom: 2px;
+}
+
+.log-item-date {
+    color: var(--muted);
+    font-size: 12px;
+}
+
+.log-due-date {
+    color: var(--text-primary);
+    font-size: 14px;
+    font-weight: 600;
+    margin-bottom: 4px;
+}
+
+.log-due-label {
+    color: var(--muted);
+    font-size: 11px;
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+}
+
+.log-fine-amount {
+    color: var(--danger);
+    font-size: 12px;
+    font-weight: 500;
+}
+
+/* Light mode overrides */
+.day-mode .log-item {
+    border-bottom: 1px solid rgba(0,0,0,0.06);
+}
+
+.day-mode .log-item:hover {
+    background-color: rgba(0,0,0,0.02);
+}
+
+.day-mode .log-type-checkout {
+    background: rgba(12, 75, 51, 0.1);
+    color: #0c4b33;
+}
+
+.day-mode .log-type-returned {
+    background: rgba(66, 153, 225, 0.1);
+    color: #2b6cb0;
+}
+
+.day-mode .log-type-reserved {
+    background: rgba(212, 175, 55, 0.1);
+    color: #b7791f;
+}
+
+.day-mode .log-type-renewed {
+    background: rgba(128, 90, 213, 0.1);
+    color: #6b46c1;
+}
+
+.day-mode .log-type-other {
+    background: rgba(160, 174, 192, 0.1);
+    color: #4a5568;
+}
+
+.day-mode .log-item-title {
+    color: #1f2937;
+}
+
+.day-mode .log-item-barcode {
+    background: rgba(0,0,0,0.05);
+    color: #6b7280;
+}
+
+/* Responsive design */
+@media (max-width: 768px) {
+    .log-item {
+        flex-direction: column;
+        gap: 12px;
+        padding: 16px;
+    }
+
+    .log-item-meta {
+        text-align: left;
+        width: 100%;
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        border-top: 1px solid rgba(255,255,255,0.03);
+        padding-top: 12px;
+        margin-top: 4px;
+    }
+
+    .day-mode .log-item-meta {
+        border-top: 1px solid rgba(0,0,0,0.06);
+    }
+}
